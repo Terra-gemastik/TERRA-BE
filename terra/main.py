@@ -16,8 +16,7 @@ import logging
 import pathlib
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse, HTMLResponse
 
 from terra.core.config import get_settings
 from terra.core.db import cek_kesehatan
@@ -99,19 +98,24 @@ def buat_app() -> FastAPI:
 
     _pasang_penangan_galat(app)
     _pasang_router(app)
-    _pasang_static(app)
 
-    @app.get("/", include_in_schema=False)
+    @app.get("/", include_in_schema=False, response_class=HTMLResponse)
     async def akar():
         """Serve the main landing page."""
         static_dir = pathlib.Path(__file__).parent.parent / "static"
-        return FileResponse(static_dir / "index.html")
+        html_file = static_dir / "index.html"
+        if html_file.exists():
+            return html_file.read_text(encoding="utf-8")
+        return "<h1>TERRA API</h1><p>Visit <a href='/docs'>/docs</a> for API documentation</p>"
 
-    @app.get("/flows.html", include_in_schema=False)
+    @app.get("/flows.html", include_in_schema=False, response_class=HTMLResponse)
     async def flows():
         """Serve the flows documentation page."""
         static_dir = pathlib.Path(__file__).parent.parent / "static"
-        return FileResponse(static_dir / "flows.html")
+        html_file = static_dir / "flows.html"
+        if html_file.exists():
+            return html_file.read_text(encoding="utf-8")
+        return "<h1>Flows</h1><p>Documentation not found</p>"
 
     @app.get("/api/info", tags=["Status"], summary="Info layanan")
     async def info() -> dict:
@@ -157,13 +161,6 @@ def _pasang_router(app: FastAPI) -> None:
             )
             continue
         app.include_router(modul.router)
-
-
-def _pasang_static(app: FastAPI) -> None:
-    """Mount static files directory if it exists."""
-    static_dir = pathlib.Path(__file__).parent.parent / "static"
-    if static_dir.exists():
-        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
 
 def _pasang_penangan_galat(app: FastAPI) -> None:
