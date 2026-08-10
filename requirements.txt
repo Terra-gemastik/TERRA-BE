@@ -1,0 +1,20 @@
+# TERRA backend dependencies.
+# Kept deliberately small: every dependency here has to survive a Vercel
+# serverless cold start, so no heavy/optional packages until they earn it.
+
+fastapi>=0.115.0
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+psycopg[binary]>=3.1.18
+PyYAML>=6.0.1
+python-multipart>=0.0.9
+
+# Local development / scripts only -- Vercel supplies its own ASGI server.
+uvicorn[standard]>=0.30.0
+httpx>=0.27.0
+
+# NOT INSTALLED YET (placeholder seam, see terra/modules/classification/):
+#   ultralytics  -- pulls in torch (~2GB). Do not add to this file until the
+#   classifier actually runs here; on Vercel it will almost certainly need to
+#   live behind a separate inference endpoint instead. See README "Swapping in
+#   the real YOLO model".

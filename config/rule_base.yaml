@@ -1,0 +1,349 @@
+# =============================================================================
+# BASIS PENGETAHUAN PENYALURAN  --  Terra recommendation rule base
+# =============================================================================
+# PRD C-04: this is a static, editable rule table, NOT a machine-learning
+# model. Every recommendation Terra shows a farmer must trace back to one row
+# in this file (PRD C-01 acceptance criteria + NF-06 explainability).
+#
+# THIS FILE IS MEANT TO BE EDITED BY NON-ENGINEERS. You do not need to touch
+# any Python to change what Terra recommends. See config/README.md for the
+# full editing guide, including how to check your edit did not break anything.
+#
+# STATUS: provisional. These entries are literature-derived and have NOT yet
+# been validated against buyer interviews (PRD §15, context.md "Known Open
+# Gaps"). Replace the numbers as real interview data comes in.
+#
+# HOW A RULE IS SELECTED
+#   A rule fires for a farmer offer when ALL THREE are true:
+#     1. komoditas       matches the offer's commodity
+#     2. jenis_kondisi   shares at least one condition code with the offer
+#     3. keparahan       includes the offer's severity level
+#   Options from all firing rules are pooled, sorted by `prioritas` (1 first),
+#   and the top 3 are shown (PRD C-01: 2-3 options).
+#
+# FIELD REFERENCE (per option)
+#   nama                 what the farmer sees. Plain Indonesian, no jargon.
+#   prioritas            1 = show first. Lower number wins.
+#   nilai_estimasi       min/max Rupiah per kg the farmer might realistically get.
+#                        This is PRODUCE VALUE ONLY. Do NOT add shipping,
+#                        transport or handling cost here -- out of scope, see
+#                        PRD §3.2.
+#   tingkat_upaya        rendah | sedang | tinggi  (effort asked of the farmer)
+#   jenis_usaha_pembeli  which buyer types this routes to. Used to tell the
+#                        farmer whether a matching buyer actually exists nearby
+#                        (PRD C-03). Valid: pengolah_pangan, peternak,
+#                        produsen_kompos, lainnya
+#   butuh_kesegaran      true if the option only works on produce that is still
+#                        near-fresh. Aged or badly-stored produce pushes these
+#                        options down the list (PRD C-05).
+#   catatan              one line of context shown under the option.
+# =============================================================================
+
+versi: 1
+
+aturan:
+  # ---------------------------------------------------------------- TOMAT ---
+  - id: TOM-K0
+    komoditas: tomat
+    jenis_kondisi: [K0]
+    keparahan: [tidak_ada]
+    catatan_aturan: "Oversupply: produce is fine, there is simply no buyer."
+    opsi:
+      - nama: "Jual ke pengolah saus/pasta tomat"
+        prioritas: 1
+        nilai_estimasi: {min: 3000, max: 5000, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan]
+        butuh_kesegaran: true
+        catatan: "Pengolah menerima volume besar dan tidak menuntut tampilan seragam."
+      - nama: "Pengeringan menjadi tomat kering"
+        prioritas: 2
+        nilai_estimasi: {min: 4000, max: 7000, satuan: "Rp/kg"}
+        tingkat_upaya: tinggi
+        jenis_usaha_pembeli: [pengolah_pangan, lainnya]
+        butuh_kesegaran: true
+        catatan: "Perlu alat pengering; nilai jual naik tapi butuh waktu dan tenaga."
+      - nama: "Titip ke pasar induk lain di luar radius biasa"
+        prioritas: 3
+        nilai_estimasi: {min: 2500, max: 4500, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: [lainnya]
+        butuh_kesegaran: true
+        catatan: "Alternatif cepat saat pembeli utama membatalkan pesanan."
+
+  - id: TOM-K1-K2-RINGAN
+    komoditas: tomat
+    jenis_kondisi: [K1, K2]
+    keparahan: [ringan, sedang]
+    catatan_aturan: "Cosmetic defect or light bruising; flesh still usable."
+    opsi:
+      - nama: "Jual ke pengolah saus/pasta tomat"
+        prioritas: 1
+        nilai_estimasi: {min: 2000, max: 3500, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan]
+        butuh_kesegaran: true
+        catatan: "Bentuk tidak seragam tidak masalah karena tomat akan dihancurkan."
+      - nama: "Olah menjadi sambal atau bumbu siap pakai"
+        prioritas: 2
+        nilai_estimasi: {min: 3000, max: 6000, satuan: "Rp/kg"}
+        tingkat_upaya: tinggi
+        jenis_usaha_pembeli: [pengolah_pangan, lainnya]
+        butuh_kesegaran: true
+        catatan: "Nilai tambah paling tinggi, tapi butuh tenaga dan izin edar jika dijual luas."
+      - nama: "Pakan ternak (sapi/kambing)"
+        prioritas: 3
+        nilai_estimasi: {min: 500, max: 1200, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Nilai rendah, tapi menyerap volume besar dengan cepat."
+
+  - id: TOM-K3-K4
+    komoditas: tomat
+    jenis_kondisi: [K3, K4]
+    keparahan: [ringan, sedang, berat]
+    catatan_aturan: "Partial rot / overripe -- human consumption is off the table."
+    opsi:
+      - nama: "Pakan ternak (sapi/kambing)"
+        prioritas: 1
+        nilai_estimasi: {min: 400, max: 1000, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Pisahkan bagian yang busuk berat sebelum diserahkan."
+      - nama: "Bahan baku kompos"
+        prioritas: 2
+        nilai_estimasi: {min: 200, max: 500, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Menerima kondisi paling buruk sekalipun; nilai kecil tapi pasti terserap."
+      - nama: "Kompos mandiri untuk lahan sendiri"
+        prioritas: 3
+        nilai_estimasi: {min: 0, max: 300, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: []
+        butuh_kesegaran: false
+        catatan: "Tidak menghasilkan uang langsung, tapi menghemat biaya pupuk musim depan."
+
+  # -------------------------------------------------------------- KENTANG ---
+  - id: KEN-K0
+    komoditas: kentang
+    jenis_kondisi: [K0]
+    keparahan: [tidak_ada]
+    opsi:
+      - nama: "Jual ke pengolah keripik/kentang beku"
+        prioritas: 1
+        nilai_estimasi: {min: 4000, max: 7000, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan]
+        butuh_kesegaran: false
+        catatan: "Kentang tahan simpan, jadi jendela negosiasi lebih panjang."
+      - nama: "Simpan di gudang gelap dan jual bertahap"
+        prioritas: 2
+        nilai_estimasi: {min: 5000, max: 9000, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: []
+        butuh_kesegaran: false
+        catatan: "Kentang bisa bertahan berminggu-minggu di tempat sejuk dan gelap."
+
+  - id: KEN-K1-K2
+    komoditas: kentang
+    jenis_kondisi: [K1, K2]
+    keparahan: [ringan, sedang]
+    opsi:
+      - nama: "Jual ke pengolah keripik kentang"
+        prioritas: 1
+        nilai_estimasi: {min: 2500, max: 4500, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan]
+        butuh_kesegaran: false
+        catatan: "Ukuran tidak seragam justru umum di industri keripik."
+      - nama: "Suplai ke katering atau rumah makan"
+        prioritas: 2
+        nilai_estimasi: {min: 3000, max: 5500, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: [pengolah_pangan, lainnya]
+        butuh_kesegaran: false
+        catatan: "Kentang akan dipotong, jadi cacat bentuk tidak berpengaruh."
+      - nama: "Pakan ternak"
+        prioritas: 3
+        nilai_estimasi: {min: 500, max: 1000, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Wajib direbus dulu bila ada bagian yang menghijau."
+
+  - id: KEN-K3-K5
+    komoditas: kentang
+    jenis_kondisi: [K3, K5]
+    keparahan: [ringan, sedang, berat]
+    opsi:
+      - nama: "Pakan ternak setelah sortir"
+        prioritas: 1
+        nilai_estimasi: {min: 400, max: 900, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Sortir bagian busuk; sisanya masih bernilai sebagai pakan."
+      - nama: "Bahan baku kompos"
+        prioritas: 2
+        nilai_estimasi: {min: 200, max: 450, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Menyerap volume apa pun tanpa syarat kondisi."
+
+  # --------------------------------------------------------------- WORTEL ---
+  - id: WOR-K0
+    komoditas: wortel
+    jenis_kondisi: [K0]
+    keparahan: [tidak_ada]
+    opsi:
+      - nama: "Jual ke pengolah jus atau makanan bayi"
+        prioritas: 1
+        nilai_estimasi: {min: 3000, max: 5500, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan]
+        butuh_kesegaran: true
+        catatan: "Warna dan kadar gula lebih penting daripada bentuk."
+      - nama: "Suplai ke katering"
+        prioritas: 2
+        nilai_estimasi: {min: 2500, max: 4500, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: [pengolah_pangan, lainnya]
+        butuh_kesegaran: true
+        catatan: "Permintaan stabil sepanjang tahun."
+
+  - id: WOR-K1-K2
+    komoditas: wortel
+    jenis_kondisi: [K1, K2]
+    keparahan: [ringan, sedang]
+    opsi:
+      - nama: "Jual ke pengolah jus wortel"
+        prioritas: 1
+        nilai_estimasi: {min: 1800, max: 3200, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan]
+        butuh_kesegaran: true
+        catatan: "Wortel bercabang atau retak tetap diterima karena akan diparut."
+      - nama: "Pakan ternak (kelinci/kambing)"
+        prioritas: 2
+        nilai_estimasi: {min: 500, max: 1100, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Peternak kecil biasanya mengambil sendiri dalam jumlah rutin."
+
+  - id: WOR-K3
+    komoditas: wortel
+    jenis_kondisi: [K3]
+    keparahan: [ringan, sedang, berat]
+    opsi:
+      - nama: "Bahan baku kompos"
+        prioritas: 1
+        nilai_estimasi: {min: 200, max: 450, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Pilihan paling realistis untuk wortel yang sudah membusuk sebagian."
+      - nama: "Pakan ternak setelah sortir"
+        prioritas: 2
+        nilai_estimasi: {min: 300, max: 800, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Hanya bagian yang masih keras dan tidak berlendir."
+
+  # --------------------------------------------------------------- JAGUNG ---
+  - id: JAG-K0
+    komoditas: jagung
+    jenis_kondisi: [K0]
+    keparahan: [tidak_ada]
+    opsi:
+      - nama: "Jual ke pabrik pakan ternak"
+        prioritas: 1
+        nilai_estimasi: {min: 3500, max: 5000, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak, pengolah_pangan]
+        butuh_kesegaran: false
+        catatan: "Serapan besar dan harga relatif stabil, terutama untuk jagung pipil kering."
+      - nama: "Keringkan menjadi jagung pipil"
+        prioritas: 2
+        nilai_estimasi: {min: 4000, max: 6000, satuan: "Rp/kg"}
+        tingkat_upaya: tinggi
+        jenis_usaha_pembeli: [peternak, pengolah_pangan]
+        butuh_kesegaran: false
+        catatan: "Pengeringan memperpanjang umur simpan dari hari menjadi bulan."
+
+  - id: JAG-K1-K3-K5
+    komoditas: jagung
+    jenis_kondisi: [K1, K3, K5]
+    keparahan: [ringan, sedang, berat]
+    opsi:
+      - nama: "Pakan ternak langsung (tebon/jagung utuh)"
+        prioritas: 1
+        nilai_estimasi: {min: 600, max: 1500, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Peternak sapi rutin menyerap jagung yang tidak lolos mutu konsumsi."
+      - nama: "Silase untuk stok pakan musim kering"
+        prioritas: 2
+        nilai_estimasi: {min: 800, max: 1800, satuan: "Rp/kg"}
+        tingkat_upaya: tinggi
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Butuh drum atau silo tertutup, tapi nilainya naik dan tahan berbulan-bulan."
+      - nama: "Bahan baku kompos"
+        prioritas: 3
+        nilai_estimasi: {min: 150, max: 400, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Untuk jagung yang sudah berjamur berat."
+
+  # ---------------------------------------------------------------- DAUN ----
+  # Sayuran daun is supported for the OVERSUPPLY path only (PRD B-03): the
+  # 3-4 day spoilage window is too tight for the defect-sorting flow. The API
+  # rejects daun + cacat_mutu before it ever reaches this file.
+  - id: DAU-K0
+    komoditas: daun
+    jenis_kondisi: [K0]
+    keparahan: [tidak_ada]
+    opsi:
+      - nama: "Jual cepat ke katering atau warung makan"
+        prioritas: 1
+        nilai_estimasi: {min: 2000, max: 4000, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [pengolah_pangan, lainnya]
+        butuh_kesegaran: true
+        catatan: "Prioritaskan pembeli terdekat -- jendela simpan hanya 3-4 hari."
+      - nama: "Pakan ternak (kambing/kelinci/unggas)"
+        prioritas: 2
+        nilai_estimasi: {min: 300, max: 900, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Serapan cepat tanpa syarat tampilan."
+
+  - id: DAU-K6
+    komoditas: daun
+    jenis_kondisi: [K6]
+    keparahan: [ringan, sedang, berat]
+    opsi:
+      - nama: "Pakan ternak (kambing/kelinci/unggas)"
+        prioritas: 1
+        nilai_estimasi: {min: 250, max: 700, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Daun layu masih bernilai sebagai hijauan pakan."
+      - nama: "Bahan baku kompos"
+        prioritas: 2
+        nilai_estimasi: {min: 150, max: 350, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Daun terurai cepat dan disukai produsen kompos."

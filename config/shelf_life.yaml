@@ -1,0 +1,58 @@
+# =============================================================================
+# JENDELA SIMPAN  --  shelf-life windows for urgency flagging
+# =============================================================================
+# PRD H-02 / B-09: `sisa_jendela_hari` on a farmer offer is computed from
+# commodity + days since harvest + storage condition, then used to flag a
+# listing as urgent.
+#
+# This is a DATE LOOKUP, not a logistics calculation (PRD §6.8 note). It
+# answers "how many days are left", never "what will it cost to move this".
+#
+# Also editable by non-engineers -- see config/README.md.
+#
+# HOW IT IS COMPUTED
+#   sisa_jendela_hari = jendela_simpan[komoditas][kondisi_penyimpanan]
+#                       - lama_sejak_panen
+#                       - pengurangan_keparahan[tingkat_keparahan]
+#   ...floored at 0. A listing is flagged urgent when the result is at or
+#   below `ambang_mendesak_hari`.
+#
+#   If the farmer did not supply days-since-harvest or storage condition
+#   (both are P1/optional per B-09), no window is computed and the listing is
+#   simply not flagged urgent. It is never guessed.
+# =============================================================================
+
+versi: 1
+
+# Total days from harvest before produce is no longer worth routing anywhere.
+jendela_simpan:
+  tomat:
+    terbuka: 5
+    tertutup: 8
+    berpendingin: 14
+  kentang:
+    terbuka: 21
+    tertutup: 45
+    berpendingin: 90
+  wortel:
+    terbuka: 7
+    tertutup: 14
+    berpendingin: 30
+  jagung:
+    terbuka: 4
+    tertutup: 7
+    berpendingin: 12
+  daun:
+    terbuka: 2
+    tertutup: 3
+    berpendingin: 6
+
+# Damaged produce spoils faster; subtract these days from the window above.
+pengurangan_keparahan:
+  tidak_ada: 0
+  ringan: 1
+  sedang: 2
+  berat: 3
+
+# At or below this many days remaining, the listing is flagged "mendesak".
+ambang_mendesak_hari: 2
