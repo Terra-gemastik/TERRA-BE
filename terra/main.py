@@ -5,18 +5,19 @@ module routers are present. A module that has been deleted is skipped with a
 warning rather than taking the process down -- see `terra/core/deps.py` for
 the other half of that behaviour.
 
-No web pages are served from here. `/docs` (Swagger UI) is the manual test
-surface and the live API contract for the React Native app -- see context.md,
-"No Web Frontend".
+Static pages are served for documentation purposes only (/, /flows.html).
+`/docs` (Swagger UI) remains the primary API contract for the React Native app.
 """
 
 from __future__ import annotations
 
 import importlib
 import logging
+import pathlib
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from terra.core.config import get_settings
 from terra.core.db import cek_kesehatan
@@ -98,9 +99,22 @@ def buat_app() -> FastAPI:
 
     _pasang_penangan_galat(app)
     _pasang_router(app)
+    _pasang_static(app)
 
-    @app.get("/", tags=["Status"], summary="Info layanan")
-    async def akar() -> dict:
+    @app.get("/", include_in_schema=False)
+    async def akar():
+        """Serve the main landing page."""
+        static_dir = pathlib.Path(__file__).parent.parent / "static"
+        return FileResponse(static_dir / "index.html")
+
+    @app.get("/flows.html", include_in_schema=False)
+    async def flows():
+        """Serve the flows documentation page."""
+        static_dir = pathlib.Path(__file__).parent.parent / "static"
+        return FileResponse(static_dir / "flows.html")
+
+    @app.get("/api/info", tags=["Status"], summary="Info layanan")
+    async def info() -> dict:
         return {
             "layanan": "TERRA API",
             "versi": app.version,
@@ -143,6 +157,13 @@ def _pasang_router(app: FastAPI) -> None:
             )
             continue
         app.include_router(modul.router)
+
+
+def _pasang_static(app: FastAPI) -> None:
+    """Mount static files directory if it exists."""
+    static_dir = pathlib.Path(__file__).parent.parent / "static"
+    if static_dir.exists():
+        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
 
 def _pasang_penangan_galat(app: FastAPI) -> None:

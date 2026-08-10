@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERRA - Platform Penyaluran Hasil Panen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🌱</span>
+                    <span class="text-xl font-bold text-gray-900">TERRA</span>
+                </div>
+                <div class="flex gap-6">
+                    <a href="/" class="text-gray-900 font-medium">Tentang</a>
+                    <a href="/flows.html" class="text-gray-600 hover:text-gray-900">Alur Sistem</a>
+                    <a href="/docs" class="text-blue-600 hover:text-blue-700">API Docs</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <div class="mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">Platform Dua Sisi untuk Penyaluran Hasil Panen Tidak Terserap Pasar</h1>
+            <p class="text-xl text-gray-600">Menghubungkan petani dengan pembeli B2B yang tidak memerlukan kualitas kosmetik</p>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Apa itu TERRA?</h2>
+            <p class="text-gray-700 mb-4">
+                TERRA adalah platform marketplace yang menghubungkan petani dengan hasil panen yang tidak terserap pasar kepada pembeli B2B (pengolah makanan, peternak, produsen kompos) yang tidak memerlukan kualitas kosmetik sempurna.
+            </p>
+            <p class="text-gray-700">
+                Platform ini menggunakan computer vision untuk mengklasifikasi kondisi hasil panen dari foto, lalu memberikan rekomendasi dan mencocokkan dengan pembeli terdekat yang membutuhkan.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="text-3xl mb-3">📸</div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Klasifikasi Otomatis</h3>
+                <p class="text-gray-600">Upload foto hasil panen, sistem akan mengklasifikasi kondisi (cacat bentuk, memar, busuk parsial, dll) menggunakan YOLO.</p>
+            </div>
+
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="text-3xl mb-3">🎯</div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Rekomendasi Berbasis Aturan</h3>
+                <p class="text-gray-600">Sistem memberikan rekomendasi penyaluran berdasarkan komoditas dan kondisi (pakan ternak, kompos, pengolahan, dll).</p>
+            </div>
+
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="text-3xl mb-3">📍</div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Matching Berbasis Radius</h3>
+                <p class="text-gray-600">Mencocokkan penawaran petani dengan permintaan pembeli dalam radius tertentu menggunakan jarak Haversine.</p>
+            </div>
+
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="text-3xl mb-3">⭐</div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Sistem Kepercayaan</h3>
+                <p class="text-gray-600">Verifikasi metadata foto, laporan ketidaksesuaian, dan reputasi dua arah untuk membangun kepercayaan.</p>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 rounded-lg border border-blue-200 p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Masalah yang Diselesaikan</h2>
+            <div class="space-y-4">
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-1">Untuk Petani:</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Hasil panen ditolak karena cacat kosmetik meski masih layak konsumsi</li>
+                        <li>Pembatalan pesanan mendadak saat oversupply</li>
+                        <li>Tidak ada pembeli alternatif yang bisa dihubungi cepat</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-1">Untuk Pembeli B2B:</h3>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Sulit mendapat pasokan bahan baku yang kontinyu</li>
+                        <li>Tidak peduli kualitas kosmetik, tapi sulit menemukan supplier</li>
+                        <li>Butuh sistem yang transparan untuk verifikasi kondisi barang</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Dua Alur Utama</h2>
+            <div class="space-y-6">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">🌾</span>
+                        <h3 class="text-lg font-bold text-gray-900">Forward Flow (Petani → Pembeli)</h3>
+                    </div>
+                    <p class="text-gray-700 ml-9">
+                        Petani upload foto hasil panen yang tidak laku. Sistem klasifikasi kondisi, berikan rekomendasi, dan cocokkan dengan pembeli terdekat yang butuh.
+                    </p>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">🏭</span>
+                        <h3 class="text-lg font-bold text-gray-900">Reverse Flow (Pembeli → Petani)</h3>
+                    </div>
+                    <p class="text-gray-700 ml-9">
+                        Pembeli posting kebutuhan bahan baku. Sistem notifikasi petani yang punya penawaran sesuai dalam radius yang ditentukan.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Teknologi</h2>
+            <div class="grid md:grid-cols-3 gap-4">
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">Backend</h3>
+                    <ul class="text-gray-700 space-y-1">
+                        <li>Python + FastAPI</li>
+                        <li>PostgreSQL (Supabase)</li>
+                        <li>Vercel Serverless</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">Mobile App</h3>
+                    <ul class="text-gray-700 space-y-1">
+                        <li>React Native</li>
+                        <li>Expo</li>
+                        <li>TypeScript</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">AI/ML</h3>
+                    <ul class="text-gray-700 space-y-1">
+                        <li>Ultralytics YOLO</li>
+                        <li>Computer Vision</li>
+                        <li>Image Classification</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-5xl mx-auto px-6 py-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🌱</span>
+                    <span class="font-bold text-gray-900">TERRA</span>
+                </div>
+                <p class="text-gray-600">GEMASTIK 2026 - Pengembangan Perangkat Lunak</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

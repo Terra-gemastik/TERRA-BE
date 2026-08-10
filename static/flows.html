@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alur Sistem - TERRA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🌱</span>
+                    <span class="text-xl font-bold text-gray-900">TERRA</span>
+                </div>
+                <div class="flex gap-6">
+                    <a href="/" class="text-gray-600 hover:text-gray-900">Tentang</a>
+                    <a href="/flows.html" class="text-gray-900 font-medium">Alur Sistem</a>
+                    <a href="/docs" class="text-blue-600 hover:text-blue-700">API Docs</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <div class="mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">Alur Sistem TERRA</h1>
+            <p class="text-xl text-gray-600">Dua alur utama: Forward Flow (petani ke pembeli) dan Reverse Flow (pembeli ke petani)</p>
+        </div>
+
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">🌾 Forward Flow: Petani → Pembeli</h2>
+            <p class="text-gray-700 mb-6">Petani memiliki hasil panen yang tidak laku, sistem membantu menemukan pembeli yang sesuai.</p>
+            
+            <div class="space-y-4">
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">1</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Registrasi Petani</h3>
+                            <p class="text-gray-700 mb-2">Petani mendaftar dengan nama, nomor WhatsApp, dan lokasi (koordinat GPS).</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /onboarding/daftar
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">2</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Upload Foto & Klasifikasi</h3>
+                            <p class="text-gray-700 mb-2">Petani upload foto hasil panen. Sistem klasifikasi kondisi menggunakan YOLO (K0-K6).</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800 mb-2">
+                                POST /classification/klasifikasi
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span class="font-semibold">Kondisi:</span> K0 (tidak cacat), K1 (bentuk), K2 (memar), K3 (busuk parsial), K4 (terlalu matang), K5 (hama), K6 (layu)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">3</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Rekomendasi Penyaluran</h3>
+                            <p class="text-gray-700 mb-2">Sistem memberikan rekomendasi berdasarkan komoditas dan kondisi (pakan ternak, kompos, pengolahan).</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /recommendation/rekomendasi
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">4</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Buat Penawaran</h3>
+                            <p class="text-gray-700 mb-2">Petani posting penawaran dengan detail komoditas, jumlah, harga, dan masa simpan.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /listings/penawaran
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">5</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Matching dengan Pembeli</h3>
+                            <p class="text-gray-700 mb-2">Sistem cocokkan penawaran dengan permintaan pembeli dalam radius tertentu (default 50km).</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                GET /matching/cocok-untuk-penawaran/{id}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">6</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Share & Transaksi</h3>
+                            <p class="text-gray-700 mb-2">Petani bisa share kartu penawaran ke WhatsApp/Facebook. Setelah deal, catat transaksi untuk reputasi.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800 mb-2">
+                                GET /listings/penawaran/{id}/kartu-berbagi
+                            </div>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /trust/transaksi
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-red-50 border-l-4 border-red-500 p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">🏭 Reverse Flow: Pembeli → Petani</h2>
+            <p class="text-gray-700 mb-6">Pembeli posting kebutuhan, sistem notifikasi petani yang punya penawaran sesuai.</p>
+            
+            <div class="space-y-4">
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">1</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Registrasi Pembeli</h3>
+                            <p class="text-gray-700 mb-2">Pembeli B2B (pengolah, peternak, kompos) mendaftar dengan detail bisnis dan lokasi.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /onboarding/daftar
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">2</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Posting Permintaan</h3>
+                            <p class="text-gray-700 mb-2">Pembeli posting kebutuhan bahan baku dengan spesifikasi komoditas, kondisi yang diterima, dan radius pencarian.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /listings/permintaan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">3</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Matching dengan Penawaran</h3>
+                            <p class="text-gray-700 mb-2">Sistem cocokkan permintaan dengan penawaran petani yang sesuai dalam radius.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                GET /matching/cocok-untuk-permintaan/{id}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">4</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Notifikasi Petani</h3>
+                            <p class="text-gray-700 mb-2">Petani yang punya penawaran sesuai dapat notifikasi tentang permintaan baru.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                GET /notifications/notifikasi-saya
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-5 border border-gray-200">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">5</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 mb-2">Kontak & Transaksi</h3>
+                            <p class="text-gray-700 mb-2">Pembeli kontak petani via WhatsApp. Setelah deal, catat transaksi untuk reputasi.</p>
+                            <div class="bg-gray-100 rounded px-3 py-2 text-sm font-mono text-gray-800">
+                                POST /trust/transaksi
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">🔒 Sistem Kepercayaan</h2>
+            <p class="text-gray-700 mb-6">Membangun kepercayaan antara petani dan pembeli melalui verifikasi dan reputasi.</p>
+            
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-bold text-gray-900 mb-2">Verifikasi Foto</h3>
+                    <p class="text-gray-600 text-sm mb-2">Sistem cek metadata foto (geotag, timestamp) untuk deteksi manipulasi.</p>
+                    <div class="bg-white rounded px-2 py-1 text-xs font-mono text-gray-700">
+                        POST /trust/verifikasi-foto
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-bold text-gray-900 mb-2">Laporan Ketidaksesuaian</h3>
+                    <p class="text-gray-600 text-sm mb-2">Pembeli bisa laporkan jika kondisi barang tidak sesuai foto.</p>
+                    <div class="bg-white rounded px-2 py-1 text-xs font-mono text-gray-700">
+                        POST /trust/laporan-ketidaksesuaian
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-bold text-gray-900 mb-2">Reputasi Dua Arah</h3>
+                    <p class="text-gray-600 text-sm mb-2">Petani dan pembeli saling beri rating setelah transaksi.</p>
+                    <div class="bg-white rounded px-2 py-1 text-xs font-mono text-gray-700">
+                        GET /trust/reputasi/{id}
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-bold text-gray-900 mb-2">Skor Kepercayaan</h3>
+                    <p class="text-gray-600 text-sm mb-2">Sistem hitung skor kepercayaan berdasarkan riwayat transaksi.</p>
+                    <div class="bg-white rounded px-2 py-1 text-xs font-mono text-gray-700">
+                        GET /trust/skor-kepercayaan/{id}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">📊 Fitur Tambahan</h2>
+            
+            <div class="space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="text-2xl">💬</div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 mb-1">Community Board</h3>
+                        <p class="text-gray-600 mb-2">Forum diskusi untuk koordinasi antar petani dan pembeli.</p>
+                        <div class="bg-gray-100 rounded px-3 py-1 text-sm font-mono text-gray-700">
+                            GET /community/postingan
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="text-2xl">📈</div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 mb-1">Dashboard Dampak</h3>
+                        <p class="text-gray-600 mb-2">Statistik total hasil panen tersalurkan, food waste berkurang, dan petani terbantu.</p>
+                        <div class="bg-gray-100 rounded px-3 py-1 text-sm font-mono text-gray-700">
+                            GET /dashboard/dampak
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="text-2xl">🔔</div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 mb-1">Notifikasi Real-time</h3>
+                        <p class="text-gray-600 mb-2">Push notification untuk match baru, permintaan baru, dan update transaksi.</p>
+                        <div class="bg-gray-100 rounded px-3 py-1 text-sm font-mono text-gray-700">
+                            GET /notifications/notifikasi-saya
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-5xl mx-auto px-6 py-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🌱</span>
+                    <span class="font-bold text-gray-900">TERRA</span>
+                </div>
+                <p class="text-gray-600">GEMASTIK 2026 - Pengembangan Perangkat Lunak</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
