@@ -56,7 +56,7 @@ async def koneksi() -> AsyncIterator[AsyncConnection]:
 
     try:
         conn = await AsyncConnection.connect(
-            settings.database_url,
+            settings.db_url,
             row_factory=dict_row,
             autocommit=False,
             connect_timeout=settings.db_connect_timeout,

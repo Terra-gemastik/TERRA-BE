@@ -20,4 +20,12 @@ if str(_REPO_ROOT) not in sys.path:
 
 from terra.main import app  # noqa: E402  (path setup must precede the import)
 
-__all__ = ["app"]
+# Vercel serves this function at /api/index, so we need to set root_path
+# This tells FastAPI that all routes should be prefixed with /api
+app.root_path = "/api"
+
+# Vercel expects 'app' or 'handler' at module level
+handler = app
+__all__ = ["app", "handler"]
+
+# Made with Bob

@@ -12,3 +12,4 @@ venv/
 # The trained YOLO weights land here; too large for git (see README).
 models/*.pt
     
+.vercel

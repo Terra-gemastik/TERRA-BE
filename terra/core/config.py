@@ -24,9 +24,17 @@ class Settings(BaseSettings):
     )
 
     # --- Database ---------------------------------------------------------
+    # Try POSTGRES_URL_NON_POOLING first (from Vercel-Supabase integration)
+    # Fall back to DATABASE_URL if not set
     database_url: str = "postgresql://postgres:postgres@localhost:5432/terra"
+    postgres_url_non_pooling: str | None = None
     db_connect_timeout: int = 10
     db_statement_timeout_ms: int = 8000
+    
+    @property
+    def db_url(self) -> str:
+        """Get the database URL, preferring non-pooling connection."""
+        return self.postgres_url_non_pooling or self.database_url
 
     # --- Classification ---------------------------------------------------
     use_mock_classifier: bool = True
