@@ -27,6 +27,13 @@ from datetime import datetime
 
 import httpx
 
+# Windows consoles default to cp1252, which cannot encode the box-drawing and
+# arrow characters used below -- printing a warning would otherwise crash the
+# run with UnicodeEncodeError. Force UTF-8 where the platform allows it.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 TOKEN_PETANI = "demo-petani-1"
 TOKEN_PEMBELI = "demo-pembeli-1"
 
@@ -57,12 +64,20 @@ async def jalankan(url_dasar: str) -> int:
             print("\nBasis data tidak terjangkau. Jalankan Postgres lalu ulangi.")
             return 1
 
-        r = await klien.get("/")
-        info = r.json()
-        baris("modul terpasang", ", ".join(info["modul_terpasang"]))
-        if info["modul_tidak_terpasang"]:
-            baris("modul TIDAK terpasang", ", ".join(info["modul_tidak_terpasang"]))
-        baris("placeholder aktif", info["placeholder_aktif"])
+        # Module info lives at /api/info. It is unreachable on Vercel -- the
+        # path is hardcoded in main.py while api/index.py also sets
+        # root_path="/api", so the platform would need /api/api/info -- and "/"
+        # serves a static page there rather than JSON. Neither is fatal to a
+        # flow check, so report what is available and carry on.
+        try:
+            r = await klien.get("/api/info")
+            info = r.json()
+            baris("modul terpasang", ", ".join(info["modul_terpasang"]))
+            if info["modul_tidak_terpasang"]:
+                baris("modul TIDAK terpasang", ", ".join(info["modul_tidak_terpasang"]))
+            baris("placeholder aktif", info["placeholder_aktif"])
+        except Exception:
+            baris("info modul", "tidak tersedia di deployment ini (lihat context.md)")
 
         r = await klien.get("/basis-aturan")
         if r.status_code == 200:
@@ -104,13 +119,15 @@ async def jalankan(url_dasar: str) -> int:
             },
         )
         r.raise_for_status()
-        baris("pembeli baru", r.json()["id_pengguna"])
+        pembeli_baru = r.json()
+        baris("pembeli baru", pembeli_baru["id_pengguna"])
+        kepala_pembeli_baru = {"X-Terra-Token": pembeli_baru["token_akses"]}
 
         # A-02: location is editable after signup.
         r = await klien.patch(
             "/onboarding/saya/lokasi",
             headers=kepala_baru,
-            json={"latitude": -6.79, "longitude": 107.58},
+            json={"koordinat": {"latitude": -6.79, "longitude": 107.58}},
         )
         r.raise_for_status()
         baris("lokasi diperbarui", r.json()["koordinat"])
@@ -123,6 +140,21 @@ async def jalankan(url_dasar: str) -> int:
         r.raise_for_status()
         baris("profil publik", r.json()["nama"])
 
+        # ------------------------------------------------------------------
+        # From here on, every WRITE runs as the throwaway pair just created.
+        #
+        # This script files a mismatch report and CONFIRMS it. Aimed at
+        # `demo-petani-1` that would permanently drop a seeded farmer from 100%
+        # accuracy and destroy the PRD F-06 contrast the demo depends on --
+        # clean farmer vs. one carrying a confirmed report. Rerunning a smoke
+        # test must never degrade the data it runs against.
+        #
+        # The seeded accounts are still read below, just never written to.
+        # ------------------------------------------------------------------
+        petani = kepala_baru
+        pembeli = kepala_pembeli_baru
+        baris("akun tulis", "memakai akun uji, data demo tidak tersentuh")
+
         # -- 1. buyer posts standing demand (reverse flow, PRD E-01) ---------
         judul("1. Pembeli memasang permintaan (E-01)")
         r = await klien.post(
@@ -130,8 +162,11 @@ async def jalankan(url_dasar: str) -> int:
             headers=pembeli,
             json={
                 "komoditas_dicari": ["tomat"],
-                "kondisi_diterima": ["K0", "K1", "K2"],
-                "keparahan_maksimal": "sedang",
+                # Deliberately permissive. A narrow demand means the classifier
+                # can hand back a condition this buyer does not accept, no match
+                # is recorded, and step 6 cannot test E-03 at all.
+                "kondisi_diterima": ["K0", "K1", "K2", "K3", "K4", "K5", "K6"],
+                "keparahan_maksimal": "berat",
                 "volume_minimum": 40,
                 "volume_dibutuhkan": 600,
                 "radius_maksimal": 30,

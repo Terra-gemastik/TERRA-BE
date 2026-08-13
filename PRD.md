@@ -251,13 +251,31 @@ Priority key: **P0** = required for competition demo. **P1** = strongly desired,
 
 | ID | Requirement | Priority |
 |---|---|---|
-| F-01 | Photos used for classification must be captured in-app (not gallery upload) to preserve timestamp/geotag integrity | P0 |
+| F-01 | Photos may come from the in-app camera **or** the device gallery (1–3, multi-select). Provenance and capture metadata are recorded per photo, and a listing's verification status is derived from what the metadata actually shows — never assumed | P0 |
 | F-02 | System flags listings where photo geotag is inconsistent with farmer's registered location, for review | P1 |
 | F-03 | Manually-classified (self-reported) listings are visually distinguished from CV-classified listings wherever shown to buyers | P0 |
 | F-04 | Buyer can file a post-transaction mismatch report with comparison photo | P0 |
 | F-05 | Mismatch reports affect farmer's displayed accuracy score | P0 |
 | F-06 | Reputation is two-directional: buyers accumulate a reliability score too, including cancellation-after-agreement tracking | P0 |
 | F-07 | Reputation score is visible to the counterparty before contact is initiated | P1 |
+
+**F-01 revision note (was: camera-only).** The original requirement forbade
+gallery upload so that the timestamp and coordinates on an offer were
+guaranteed genuine. That was relaxed: farmers photograph harvest away from
+signal, in bulk, and often before opening the app, and forcing a retake cost
+more real listings than the guarantee was worth.
+
+The guarantee is not faked to compensate. Camera photos carry device time and
+coordinates; gallery photos carry whatever EXIF survived, and nothing is
+substituted when it did not. `metadata_lengkap` goes false whenever any photo
+lacks a timestamp or coordinates, the geotag check (F-02) simply has less to
+work with, and both farmer and buyer see the weaker status. **The verification
+claim now degrades with the evidence instead of being asserted.**
+
+Consequence to be aware of when presenting this: a buyer can no longer read
+"photo-verified" as proof the photo was taken at that farm today. It means the
+photo carried consistent metadata — which a gallery photo can also do, and a
+re-encoded or forwarded one cannot.
 
 **Acceptance criteria:** A farmer with multiple confirmed mismatch reports shows a visibly lower accuracy indicator than one with none. A buyer with a cancellation history shows a visibly lower reliability indicator. Neither score is purely a star rating disconnected from verifiable events — both must derive from logged transaction/report events, not free-text reviews alone (this reflects the proposal's explicit rejection of review-only trust systems, §4.7.2).
 
