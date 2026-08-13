@@ -126,30 +126,47 @@ class MatchingService:
         kandidat = await self._listing.daftar_permintaan_aktif(penawaran.komoditas)
         lolos, _ = self._evaluasi(penawaran, kandidat)
 
-        jumlah_baru = 0
-        for permintaan, jarak_km, penilaian in lolos:
-            baru = await self._repo.simpan(
-                id_kecocokan=buat_id(PREFIX_KECOCOKAN),
-                id_penawaran=penawaran.id_penawaran,
-                id_permintaan=permintaan.id_permintaan,
-                id_pembeli=permintaan.id_pembeli,
-                arah="balik",
-                jarak_km=round(jarak_km, 2),
-                skor_relevansi=penilaian.skor,
-                alasan=penilaian.sebagai_alasan(
+        # Two statements for the whole scan rather than two per match.
+        #
+        # This runs inside `POST /penawaran`. Writing one row at a time cost a
+        # network round trip per matched buyer, and against a managed Postgres
+        # in another region that was enough to push publishing past the
+        # platform's 10s function timeout once a commodity had a handful of
+        # active demands -- a 504 on the single most important action in the
+        # product. The matching logic below is unchanged; only the number of
+        # round trips is.
+        baris = [
+            {
+                "id_kecocokan": buat_id(PREFIX_KECOCOKAN),
+                "id_penawaran": penawaran.id_penawaran,
+                "id_permintaan": permintaan.id_permintaan,
+                "id_pembeli": permintaan.id_pembeli,
+                "arah": "balik",
+                "jarak_km": round(jarak_km, 2),
+                "skor_relevansi": penilaian.skor,
+                "alasan": penilaian.sebagai_alasan(
                     round(jarak_km, 2), permintaan.radius_maksimal
                 ),
-            )
-            if not baru:
-                continue  # already matched and already notified
+            }
+            for permintaan, jarak_km, penilaian in lolos
+        ]
 
-            jumlah_baru += 1
-            await self._notifikasi.kirim_kecocokan(
-                id_penerima=permintaan.id_pembeli,
-                penawaran=penawaran,
-                permintaan=permintaan,
-                jarak_km=round(jarak_km, 2),
-            )
+        # Only pairings that were genuinely new come back; anything already
+        # recorded is skipped by ON CONFLICT, which is what keeps a buyer from
+        # being notified twice for the same offer.
+        baru = await self._repo.simpan_banyak(baris)
+
+        kiriman = [
+            {
+                "id_penerima": permintaan.id_pembeli,
+                "penawaran": penawaran,
+                "permintaan": permintaan,
+                "jarak_km": round(jarak_km, 2),
+            }
+            for permintaan, jarak_km, _ in lolos
+            if permintaan.id_permintaan in baru
+        ]
+        jumlah_baru = await self._notifikasi.kirim_kecocokan_banyak(kiriman)
 
         await events.catat(
             self._conn,

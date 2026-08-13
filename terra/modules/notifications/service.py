@@ -40,6 +40,34 @@ class NotificationsService:
         jarak_km: float,
     ) -> None:
         """PRD E-03 / H-01: a buyer's standing demand was hit by new supply."""
+        notifikasi = self._susun_kecocokan(
+            id_penerima=id_penerima,
+            penawaran=penawaran,
+            permintaan=permintaan,
+            jarak_km=jarak_km,
+        )
+        status_kirim = await self._pengirim.kirim(notifikasi)
+        await self._repo.simpan(
+            id_notifikasi=notifikasi.id_notifikasi,
+            id_penerima=notifikasi.id_penerima,
+            jenis=notifikasi.jenis,
+            judul=notifikasi.judul,
+            isi=notifikasi.isi,
+            data=notifikasi.data,
+            mendesak=notifikasi.mendesak,
+            status_kirim=status_kirim,
+        )
+
+    def _susun_kecocokan(
+        self,
+        *,
+        id_penerima: str,
+        penawaran: RingkasanPenawaran,
+        permintaan: RingkasanPermintaan,
+        jarak_km: float,
+    ) -> Notifikasi:
+        """Build the notification. Pure -- no I/O, so it can run in a loop
+        before a single batched write."""
         judul = (
             f"Pasokan {penawaran.komoditas.value} {penawaran.volume:g} kg "
             f"tersedia {jarak_km:g} km dari Anda"
@@ -78,18 +106,47 @@ class NotificationsService:
             },
             mendesak=penawaran.mendesak,
         )
+        return notifikasi
 
-        status_kirim = await self._pengirim.kirim(notifikasi)
-        await self._repo.simpan(
-            id_notifikasi=notifikasi.id_notifikasi,
-            id_penerima=notifikasi.id_penerima,
-            jenis=notifikasi.jenis,
-            judul=notifikasi.judul,
-            isi=notifikasi.isi,
-            data=notifikasi.data,
-            mendesak=notifikasi.mendesak,
-            status_kirim=status_kirim,
-        )
+    async def kirim_kecocokan_banyak(self, kiriman: list[dict]) -> int:
+        """Compose and store notifications for several matches at once.
+
+        PRD E-03 unchanged -- every matched buyer still gets exactly one
+        notification with the same wording. The difference is that composing is
+        pure work done up front and persistence is a single statement, instead
+        of one INSERT per buyer inside `POST /penawaran`. That request also runs
+        the match scan, and the round trips were pushing it past the platform's
+        function timeout.
+        """
+        if not kiriman:
+            return 0
+
+        baris: list[dict] = []
+        for k in kiriman:
+            notifikasi = self._susun_kecocokan(
+                id_penerima=k["id_penerima"],
+                penawaran=k["penawaran"],
+                permintaan=k["permintaan"],
+                jarak_km=k["jarak_km"],
+            )
+            # The sender is a placeholder that only logs, so this stays cheap.
+            # A real provider would batch or move off the request path here.
+            status_kirim = await self._pengirim.kirim(notifikasi)
+            baris.append(
+                {
+                    "id_notifikasi": notifikasi.id_notifikasi,
+                    "id_penerima": notifikasi.id_penerima,
+                    "jenis": notifikasi.jenis,
+                    "judul": notifikasi.judul,
+                    "isi": notifikasi.isi,
+                    "data": notifikasi.data,
+                    "mendesak": notifikasi.mendesak,
+                    "status_kirim": status_kirim,
+                }
+            )
+
+        await self._repo.simpan_banyak(baris)
+        return len(baris)
 
     # -- reads -------------------------------------------------------------
     async def daftar(self, id_penerima: str) -> list[NotifikasiResponse]:

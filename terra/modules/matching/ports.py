@@ -75,6 +75,15 @@ class PortNotifikasi(Protocol):
     ) -> None:
         ...
 
+    async def kirim_kecocokan_banyak(self, kiriman: list[dict]) -> int:
+        """Notify several buyers about the same offer in one write.
+
+        Used by the reverse scan, which runs inside `POST /penawaran`. Sending
+        one at a time cost a round trip per buyer and pushed that request past
+        the platform's function timeout.
+        """
+        ...
+
 
 class NotifikasiKosong:
     """Fallback: matches are still recorded in `kecocokan`, nothing is sent."""
@@ -88,3 +97,6 @@ class NotifikasiKosong:
         jarak_km: float,
     ) -> None:
         return None
+
+    async def kirim_kecocokan_banyak(self, kiriman: list[dict]) -> int:
+        return 0

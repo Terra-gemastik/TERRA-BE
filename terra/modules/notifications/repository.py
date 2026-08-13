@@ -10,6 +10,43 @@ class NotifikasiRepository:
     def __init__(self, conn: AsyncConnection) -> None:
         self._conn = conn
 
+    async def simpan_banyak(self, baris: list[dict]) -> None:
+        """Persist several notifications in one statement.
+
+        Same reasoning as `KecocokanRepository.simpan_banyak`: these are
+        written inside `POST /penawaran`, where every extra round trip counts
+        against the platform's function timeout.
+        """
+        if not baris:
+            return
+
+        nilai: list = []
+        petak: list[str] = []
+        for b in baris:
+            petak.append("(%s, %s, %s, %s, %s, %s, %s, %s)")
+            nilai.extend(
+                [
+                    b["id_notifikasi"],
+                    b["id_penerima"],
+                    b["jenis"],
+                    b["judul"],
+                    b["isi"],
+                    Jsonb(b["data"]),
+                    b["mendesak"],
+                    b["status_kirim"],
+                ]
+            )
+
+        async with self._conn.cursor() as cur:
+            await cur.execute(
+                f"""
+                INSERT INTO notifikasi (id_notifikasi, id_penerima, jenis, judul,
+                                        isi, data, mendesak, status_kirim)
+                VALUES {", ".join(petak)}
+                """,
+                nilai,
+            )
+
     async def simpan(
         self,
         *,
