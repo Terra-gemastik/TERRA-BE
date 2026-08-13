@@ -13,6 +13,7 @@ from collections import Counter
 from psycopg import AsyncConnection
 
 from terra.core import events
+from terra.core.config import get_settings
 from terra.core.domain import (
     JenisUsaha,
     KetersediaanPembeli,
@@ -23,10 +24,17 @@ from terra.core.errors import TidakDitemukan
 from terra.core.geo import jarak_haversine
 from terra.core.ids import PREFIX_KECOCOKAN, buat_id
 
+from .direktori import EntriDirektori, muat
 from .pencocok import nilai, saring
 from .ports import PortListing, PortNotifikasi, PortPengguna, PortReputasi
 from .repository import KecocokanRepository
-from .schemas import HasilPencocokanResponse, KecocokanTercatat, PembeliCocok
+from .schemas import (
+    HasilPencocokanResponse,
+    KecocokanTercatat,
+    PembeliCocok,
+    TempatPenyaluranResponse,
+    TempatSekitar,
+)
 
 
 class MatchingService:
@@ -179,6 +187,91 @@ class MatchingService:
             ada=True,
             jumlah=len(lolos),
             jarak_terdekat_km=round(min(jarak for _, jarak, _ in lolos), 2),
+        )
+
+    # -- open-data venue directory ----------------------------------------
+    async def tempat_penyaluran(
+        self, id_penawaran: str, radius_km: int | None = None
+    ) -> TempatPenyaluranResponse:
+        """Nearby places that could take this harvest, from open data.
+
+        This is the answer to "nobody is registered near me, now what?". It is
+        kept deliberately apart from `cari_pembeli`: those are buyers who
+        posted a demand, these are only locations that exist. Nothing here has
+        agreed to buy anything, so no price, no reputation and no contact is
+        returned -- and every row says it is unverified.
+        """
+        penawaran = await self._listing.ambil_penawaran(id_penawaran)
+        if penawaran is None:
+            raise TidakDitemukan(f"Penawaran {id_penawaran} tidak ditemukan.")
+
+        radius = radius_km or get_settings().default_radius_km
+        direktori = muat()
+
+        dekat: list[TempatSekitar] = []
+        for entri in direktori.entri:
+            jarak = jarak_haversine(
+                penawaran.koordinat.latitude,
+                penawaran.koordinat.longitude,
+                entri.koordinat.latitude,
+                entri.koordinat.longitude,
+            )
+            if jarak > radius:
+                continue
+            dekat.append(
+                TempatSekitar(
+                    id=entri.id,
+                    nama=entri.nama,
+                    jenis_usaha=entri.jenis_usaha,
+                    jarak_km=round(jarak, 2),
+                    status_verifikasi=entri.status_verifikasi,
+                    keterangan=self._keterangan_tempat(entri),
+                )
+            )
+
+        dekat.sort(key=lambda t: t.jarak_km)
+
+        return TempatPenyaluranResponse(
+            id_penawaran=id_penawaran,
+            radius_km=radius,
+            jumlah=len(dekat),
+            tempat=dekat,
+            pesan=self._pesan_tempat(len(dekat), len(direktori.entri), radius),
+            atribusi=direktori.atribusi,
+            lisensi=direktori.lisensi,
+        )
+
+    def _keterangan_tempat(self, entri: EntriDirektori) -> str:
+        """Say plainly what this is and, just as plainly, what it is not."""
+        jenis = {
+            JenisUsaha.pengolah_pangan: "Pengolah pangan",
+            JenisUsaha.peternak: "Peternak",
+            JenisUsaha.produsen_kompos: "Produsen kompos",
+            JenisUsaha.lainnya: "Pasar atau tempat penampungan",
+        }[entri.jenis_usaha]
+
+        if entri.status_verifikasi == "dari_sumber_terbuka":
+            return (
+                f"{jenis}. Dari peta terbuka, belum diverifikasi tim dan belum "
+                "tentu menerima hasil panen -- hubungi atau datangi dulu."
+            )
+        return f"{jenis}. Sudah diverifikasi tim."
+
+    def _pesan_tempat(self, jumlah: int, total: int, radius: int) -> str:
+        if jumlah:
+            return (
+                f"{jumlah} tempat dalam radius {radius} km, diurutkan dari yang "
+                "terdekat. Ini bukan pembeli terdaftar -- belum ada yang "
+                "menyatakan mau membeli."
+            )
+        if total == 0:
+            return (
+                "Data tempat penyaluran belum tersedia. Jalankan "
+                "`python -m scripts.ingest_osm` untuk wilayah ini."
+            )
+        return (
+            f"Tidak ada tempat yang tercatat dalam radius {radius} km. Coba "
+            "bagikan kartu penawaran ke grup WhatsApp/Facebook sebagai alternatif."
         )
 
     async def kecocokan_penawaran(self, id_penawaran: str) -> list[KecocokanTercatat]:
