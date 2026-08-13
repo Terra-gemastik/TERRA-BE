@@ -23,6 +23,7 @@ import argparse
 import asyncio
 import os
 import sys
+from datetime import datetime
 
 import httpx
 
@@ -62,6 +63,65 @@ async def jalankan(url_dasar: str) -> int:
         if info["modul_tidak_terpasang"]:
             baris("modul TIDAK terpasang", ", ".join(info["modul_tidak_terpasang"]))
         baris("placeholder aktif", info["placeholder_aktif"])
+
+        r = await klien.get("/basis-aturan")
+        if r.status_code == 200:
+            basis = r.json()
+            baris(
+                "basis aturan",
+                f"versi {basis.get('versi')}, {len(basis.get('aturan', []))} aturan",
+            )
+
+        # -- 0b. onboarding writes (PRD A-01 … A-03) -------------------------
+        # Registration is the only way a token is minted, so it cannot be
+        # exercised with the seeded demo tokens the rest of this script uses.
+        # The accounts created here are named so they are obvious in the
+        # database; there is no delete endpoint, by design for the MVP.
+        judul("0b. Pendaftaran: petani dan pembeli (A-01, A-02, A-03)")
+        tanda = datetime.now().strftime("%H%M%S")
+
+        r = await klien.post(
+            "/onboarding/petani",
+            json={
+                "nama": f"Uji Smoke Petani {tanda}",
+                "koordinat": {"latitude": -6.8118, "longitude": 107.6175},
+                "komoditas_utama": ["tomat"],
+                "alamat_umum": "Lembang, Bandung Barat",
+            },
+        )
+        r.raise_for_status()
+        petani_baru = r.json()
+        baris("petani baru", petani_baru["id_pengguna"])
+        kepala_baru = {"X-Terra-Token": petani_baru["token_akses"]}
+
+        r = await klien.post(
+            "/onboarding/pembeli",
+            json={
+                "nama": f"Uji Smoke Pembeli {tanda}",
+                "jenis_usaha": "produsen_kompos",
+                "nama_usaha": f"Kompos Uji {tanda}",
+                "koordinat": {"latitude": -6.8722, "longitude": 107.5425},
+            },
+        )
+        r.raise_for_status()
+        baris("pembeli baru", r.json()["id_pengguna"])
+
+        # A-02: location is editable after signup.
+        r = await klien.patch(
+            "/onboarding/saya/lokasi",
+            headers=kepala_baru,
+            json={"latitude": -6.79, "longitude": 107.58},
+        )
+        r.raise_for_status()
+        baris("lokasi diperbarui", r.json()["koordinat"])
+
+        r = await klien.get("/onboarding/pembeli", headers=petani)
+        r.raise_for_status()
+        baris("pembeli terdaftar", len(r.json()))
+
+        r = await klien.get(f"/onboarding/pengguna/{petani_baru['id_pengguna']}", headers=pembeli)
+        r.raise_for_status()
+        baris("profil publik", r.json()["nama"])
 
         # -- 1. buyer posts standing demand (reverse flow, PRD E-01) ---------
         judul("1. Pembeli memasang permintaan (E-01)")
@@ -199,6 +259,23 @@ async def jalankan(url_dasar: str) -> int:
                 baris("  reputasi", b["reputasi"]["ringkasan_teks"])
             baris("  kontak", (b.get("tautan_whatsapp") or "—")[:72])
 
+        # -- 5b. open-data venues, the fallback when nobody is registered ----
+        judul("5b. Tempat penyaluran dari data terbuka (pasar, peternak)")
+        r = await klien.get(
+            f"/penawaran/{penawaran['id_penawaran']}/tempat-penyaluran",
+            headers=petani,
+        )
+        r.raise_for_status()
+        tempat = r.json()
+        baris("pesan", tempat["pesan"])
+        baris("sumber", f"{tempat['atribusi']} ({tempat['lisensi']})")
+        for t in tempat["tempat"][:5]:
+            print(f"\n  • {t['nama']} — {t['jarak_km']} km")
+            baris("  jenis", t["jenis_usaha"])
+            baris("  status", t["status_verifikasi"])
+        if not tempat["tempat"]:
+            print("  (kosong — jalankan `python -m scripts.ingest_osm` untuk wilayah ini)")
+
         # -- 6. reverse flow landed (PRD E-03, H-01) -------------------------
         judul("6. Sisi pembeli: notifikasi pencocokan balik (E-03, H-01)")
         r = await klien.get("/notifikasi/saya", headers=pembeli)
@@ -301,6 +378,47 @@ async def jalankan(url_dasar: str) -> int:
         baris("koneksi berhasil", dampak["jumlah_koneksi_berhasil"])
         baris("tingkat penyaluran", dampak["tingkat_penyaluran"])
         baris("catatan", dampak["catatan"])
+
+        # -- 9b. remaining write endpoints -----------------------------------
+        # These act on the offer THIS script created, never on seeded data, so
+        # re-running does not degrade the demo database.
+        judul("9b. Sisa endpoint: tandai dibaca, catat berbagi, tandai tersalurkan")
+
+        r = await klien.get("/notifikasi/saya", headers=pembeli)
+        r.raise_for_status()
+        daftar_notif = r.json()
+        if daftar_notif:
+            id_notif = daftar_notif[0]["id_notifikasi"]
+            r = await klien.post(f"/notifikasi/{id_notif}/dibaca", headers=pembeli)
+            r.raise_for_status()
+            baris("notifikasi ditandai dibaca", id_notif)
+
+        # PRD §12 `card_shared` -- the app fires this after the share sheet
+        # closes, which no automated browser can complete.
+        r = await klien.post(
+            f"/penawaran/{penawaran['id_penawaran']}/kartu/dibagikan",
+            headers=petani,
+            params={"kanal": "uji_smoke"},
+        )
+        baris("berbagi kartu tercatat", r.status_code)
+
+        r = await klien.get(
+            f"/penawaran/{penawaran['id_penawaran']}/kecocokan", headers=petani
+        )
+        r.raise_for_status()
+        baris("kecocokan tersimpan", len(r.json()))
+
+        r = await klien.get("/laporan/terhadap/usr_petani_1", headers=pembeli)
+        r.raise_for_status()
+        baris("laporan terhadap petani", len(r.json()))
+
+        # Closes the loop the impact dashboard measures: an offer only counts
+        # toward `tingkat_penyaluran` once it is marked distributed.
+        r = await klien.post(
+            f"/penawaran/{penawaran['id_penawaran']}/tersalurkan", headers=petani
+        )
+        r.raise_for_status()
+        baris("penawaran ditandai", r.json()["status"])
 
         # -- 10. community board (PRD G-03) ----------------------------------
         judul("10. Papan komunitas (G-03, G-04)")

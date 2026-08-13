@@ -329,6 +329,39 @@ PENAWARAN = [
         "longitude": 107.5667,
         "status": "baru",
     },
+    {
+        # The damaged-produce demo case, and the one that exercises the
+        # severity-`berat` half of the rule base (WOR-K1-K2-BERAT).
+        #
+        # Tuned so the matching filters visibly do work rather than either
+        # matching everyone or nobody:
+        #   pmt_kompos      accepts any commodity/severity, 100 kg minimum
+        #                   -> MATCHES at 120 kg
+        #   pmt_jus_wortel  wants wortel but caps severity at `ringan`
+        #                   -> REJECTED, "keparahan melebihi batas pembeli"
+        # A judge therefore sees the higher-paying juice buyer correctly
+        # excluded because the carrots are too damaged, with the reason stated
+        # (PRD D acceptance criteria, NF-06).
+        #
+        # sisa_jendela_hari/mendesak are what the app itself computes for
+        # wortel + terbuka + 2 days + berat (7 - 2 - 3 = 2, threshold 2).
+        "id_penawaran": "pnw_aktif_2",
+        "id_petani": "usr_petani_1",
+        "pemicu": "cacat_mutu",
+        "komoditas": "wortel",
+        "jenis_kondisi": ["K2"],
+        "tingkat_keparahan": "berat",
+        "skor_keyakinan": 0.86,
+        "metode_klasifikasi": "otomatis",
+        "volume": 120,
+        "lama_sejak_panen": 2,
+        "kondisi_penyimpanan": "terbuka",
+        "sisa_jendela_hari": 2,
+        "mendesak": True,
+        "latitude": -6.8118,
+        "longitude": 107.6175,
+        "status": "baru",
+    },
 ]
 
 # --------------------------------------------------------------------------

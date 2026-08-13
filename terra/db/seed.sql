@@ -64,6 +64,8 @@ INSERT INTO penawaran_petani (id_penawaran, id_petani, pemicu, komoditas, citra,
 VALUES ('pnw_riwayat_4', 'usr_petani_2', 'kelebihan_pasokan', 'daun', '[{"url": "https://media.terra.invalid/penawaran/202608/contoh-seed.jpg", "waktu_ambil": "2026-08-01T07:30:00+07:00", "latitude": -6.8118, "longitude": 107.6175}]'::jsonb, '{"K0"}', 'tidak_ada', 0.91, 'otomatis', 120, 1, 'terbuka', 1, TRUE, -6.7833, 107.5667, 'tersalurkan');
 INSERT INTO penawaran_petani (id_penawaran, id_petani, pemicu, komoditas, citra, jenis_kondisi, tingkat_keparahan, skor_keyakinan, metode_klasifikasi, volume, lama_sejak_panen, kondisi_penyimpanan, sisa_jendela_hari, mendesak, latitude, longitude, status)
 VALUES ('pnw_aktif_1', 'usr_petani_2', 'kelebihan_pasokan', 'daun', '[{"url": "https://media.terra.invalid/penawaran/202608/contoh-seed.jpg", "waktu_ambil": "2026-08-01T07:30:00+07:00", "latitude": -6.8118, "longitude": 107.6175}]'::jsonb, '{"K0"}', 'tidak_ada', 0.89, 'otomatis', 80, 1, 'terbuka', 1, TRUE, -6.7833, 107.5667, 'baru');
+INSERT INTO penawaran_petani (id_penawaran, id_petani, pemicu, komoditas, citra, jenis_kondisi, tingkat_keparahan, skor_keyakinan, metode_klasifikasi, volume, lama_sejak_panen, kondisi_penyimpanan, sisa_jendela_hari, mendesak, latitude, longitude, status)
+VALUES ('pnw_aktif_2', 'usr_petani_1', 'cacat_mutu', 'wortel', '[{"url": "https://media.terra.invalid/penawaran/202608/contoh-seed.jpg", "waktu_ambil": "2026-08-01T07:30:00+07:00", "latitude": -6.8118, "longitude": 107.6175}]'::jsonb, '{"K2"}', 'berat', 0.86, 'otomatis', 120, 2, 'terbuka', 2, TRUE, -6.8118, 107.6175, 'baru');
 
 -- --------------------------------------------------------- permintaan ---
 -- Coordinates are copied from the buyer's own row, matching seed.py.
