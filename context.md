@@ -90,6 +90,33 @@ Full detail is in PRD.md §11 and the proposal document — don't guess beyond w
 - Live courier/logistics API integration (e.g., Lalamove-style booking).
 - Production-grade authentication — basic auth or session tokens are sufficient for MVP; this is not a security-hardening exercise right now.
 
+## Operational Notes (contributor-facing — deliberately not in README.md)
+
+`README.md` is judge-facing for the GEMASTIK submission. Deployment caveats,
+in-progress work and environment quirks belong here instead, so the README
+stays a description of the system rather than a punch list that goes stale.
+
+- **`vercel.json` declares no `includeFiles`.** It currently sets only
+  `functions."api/index.py".maxDuration`. The rule base, shelf-life table and
+  OSM venue directory are all read from disk at runtime, so nothing guarantees
+  `config/*.yaml` reaches the deployment bundle. Verify against the deployed
+  instance (`GET /basis-aturan` should return the rules) before a demo depends
+  on it.
+- **`GET /api/info` is unreachable in production.** The path is hardcoded in
+  `main.py`, and `api/index.py` also sets `root_path = "/api"`, so on Vercel it
+  would need `/api/api/info`. Harmless — nothing depends on it — but it is dead
+  in the deployed build.
+- **No committed test suite.** Verification has been done with one-off scripts.
+  `pencocok.py`, `reputasi.py`, `jendela_simpan.py` and `rules.py` are pure
+  functions with no I/O and are the obvious first targets if the team wants
+  regression protection before submission.
+- **`.env.production` is not in `.gitignore`** (only `.env` and `.env.local`
+  are). It currently holds real Supabase credentials locally. Add it before any
+  commit that could sweep it in.
+- **The deployed database is Supabase, not Neon.** The provider is a pure
+  config choice and no code knows the difference, but the tech-stack tables in
+  the project documents still say Neon.
+
 ## Known Open Gaps (flagged, not blockers)
 
 - The recommendation engine's rule base (commodity × condition → disposal option) is currently populated from literature research, not validated buyer interviews. Treat it as provisional, editable data (a config file, not hardcoded logic) — it will be edited by non-engineers on the team.

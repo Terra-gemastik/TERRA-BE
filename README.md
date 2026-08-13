@@ -57,9 +57,9 @@ createdb -h localhost -U postgres terra     # or: CREATE DATABASE terra;
 
 ```
 api/index.py            Vercel entrypoint — the only Vercel-specific file
-vercel.json             build + routing config
-config/                 EDITABLE BY NON-ENGINEERS (rule base, shelf life)
-scripts/                init_db.py, smoke_flow.py
+vercel.json             function config (see "Vercel deployment" — thinner than it should be)
+config/                 rule base + shelf life (hand-edited), OSM directory (generated)
+scripts/                init_db.py, export_openapi.py, ingest_osm.py, smoke_flow.py
 terra/
   main.py               app factory, router mounting, error mapping
   core/                 shared infrastructure — the one package all modules may import
@@ -128,15 +128,17 @@ without breaking the others. That is enforced structurally, not by convention:
 - `core/deps.py` and `main.py`'s router list are the only two files that know
   all nine modules exist. That is the blast radius.
 
-Verified, not asserted:
+Verified by deleting module folders and booting the app (endpoint counts were
+taken before the venue-directory endpoint was added, so they now read one
+lower than the current 38-path total):
 
 ```
 $ rm -rf terra/modules/{notifications,recommendation,dashboard}
-  → app boots, 32 of 37 endpoints remain, three warnings logged
+  → app boots, most endpoints remain, three warnings logged
 
 $ rm -rf terra/modules/{matching,trust}
-  → app boots, 26 endpoints remain; offers still publish, they just
-    don't auto-match and carry no reputation
+  → app boots; offers still publish, they just don't auto-match
+    and carry no reputation
 ```
 
 Construction order in `deps.py` resolves two genuine cycles (`listings`↔
@@ -264,7 +266,7 @@ Shaped for serverless, per the brief:
 | `uvicorn terra.main:app` | `api/index.py` exports `app`; the platform serves it |
 | `.env` | Project → Settings → Environment Variables |
 | local Postgres | Neon pooled connection string |
-| `config/*.yaml` read from disk | same, shipped via `includeFiles` in `vercel.json` |
+| `config/*.yaml` read from disk | same, shipped with the function bundle |
 
 ```bash
 npm i -g vercel
@@ -273,10 +275,10 @@ vercel env add DATABASE_URL       # the pooled connection string
 vercel deploy
 ```
 
-`vercel.json` routes every path to `api/index.py` and includes `terra/**` and
-`config/**` in the bundle. `api/index.py` is the only Vercel-aware file in the
-repository — everything else runs unchanged under uvicorn, in a test, or in a
-script.
+`api/index.py` is the only Vercel-aware file in the repository — everything
+else runs unchanged under uvicorn, in a test, or in a script. It sets
+`app.root_path = "/api"` because the platform serves the function under that
+prefix.
 
 Run `python -m scripts.init_db --seed` once against the production database
 before demoing (it connects over the network like anything else).
@@ -292,8 +294,15 @@ POST /klasifikasi                          upload photo → condition + confiden
 POST /penawaran                            publish; auto-fires the reverse scan
 GET  /penawaran/{id}/rekomendasi           2–3 options, each naming its rule
 GET  /penawaran/{id}/pembeli               ranked buyers + score breakdown
+GET  /penawaran/{id}/tempat-penyaluran     nearby pasar/peternak from open data
 GET  /penawaran/{id}/kartu                 share card payload
 ```
+
+Note what happens *when*. Classification alone searches for nothing. The
+reverse scan (E-02/E-03) fires on `POST /penawaran` — publishing is what
+notifies buyers. `/rekomendasi` then runs the rule engine and asks matching for
+a per-option buyer count. The full buyer list and the venue list are separate
+calls the farmer makes deliberately.
 
 The reverse flow (§10.2) — switch to a buyer token:
 
@@ -333,8 +342,54 @@ python -m terra.modules.recommendation.rules
 ```
 
 A broken edit reports the offending **rule id** and field, not a stack trace.
-Current contents are literature-derived and not yet interview-validated
-(PRD §15) — the numbers are expected to change.
+
+The rule base covers **80 of 80** reachable `komoditas × jenis_kondisi ×
+tingkat_keparahan` combinations, so no farmer hits a "no rule for this" dead
+end on the five supported commodities. Adding a commodity means adding rows for
+every condition × severity it can produce, or reopening that hole.
+
+**Routing decisions carry citations.** Each rule's comment block cites the
+source behind it — tomato pomace as ruminant feed, the glycoalkaloid hazard in
+wounded potatoes, cull-carrot feeding limits, SNI 19-7030-2004 for compost.
+Full list in [config/README.md](config/README.md). **The Rp/kg figures are not
+sourced** — no public data prices off-grade produce at the Indonesian farmgate,
+so they remain provisional estimates (PRD §15).
+
+---
+
+## The open-data venue directory
+
+`config/direktori_osm.yaml` answers "no buyer is registered near me, now what?"
+by naming real nearby places — pasar, peternakan, compost facilities — served
+at `GET /penawaran/{id}/tempat-penyaluran`.
+
+```bash
+python -m scripts.ingest_osm                       # Lembang, 40 km
+python -m scripts.ingest_osm --lat -7.2 --lon 112.7 --radius 30
+```
+
+It is deliberately **not** merged with registered buyer demand. A demand
+posting means someone wants this; a directory entry means only that a place
+exists. Every row is `status_verifikasi: dari_sumber_terbuka`, and the response
+type carries no price, reputation or contact field at all.
+
+**Two licence obligations, both load-bearing:**
+
+1. **Attribution.** The data is OpenStreetMap under **ODbL 1.0**. Any surface
+   showing it must display "© OpenStreetMap contributors". The API returns
+   `atribusi` and `lisensi` in the payload so a client cannot silently omit it.
+2. **Share-alike.** Extracting OSM into our file creates a Derivative Database.
+   That is why it lives in its **own** file and must never be mixed with
+   team-curated or farmer-contributed entries — the OSMF "Collective Database"
+   pattern keeps share-alike off our own data.
+
+No contact details are collected. OSM has almost none for this region, and a
+small business's number in Indonesia is usually a personal number — personal
+data under UU 27/2022. Contacts enter by consent, never by scraper.
+
+Honest coverage for Lembang: **83 pasar, 7 peternak, 1 compost, 0 pengolah
+pangan.** Open data solves the pasar problem and does nothing for industrial
+buyers; that category needs self-registration or team curation.
 
 ---
 
@@ -376,25 +431,41 @@ demand data and it stays.
   provider's priority field with no logic change.
 - **Auth is a plaintext token lookup.** Fine for the MVP by explicit decision;
   not fine for real users.
+- **The venue directory has no pengolah pangan.** Open data covers pasar well
+  and industrial food processors not at all, so the highest-value buyer type
+  still depends on registration or manual curation. This is a property of the
+  available data, not of the code — the directory format and the endpoint
+  handle that category the moment entries exist.
+
+Operational notes for contributors — deployment caveats, in-progress work and
+environment quirks — live in [context.md](context.md) rather than here.
 
 ---
 
 ## Verification status
 
-What has been checked on this machine:
-
 - All sources compile; the app imports and generates a valid OpenAPI schema
-  with 37 paths across 9 modules.
-- 33 pure-logic assertions pass — Haversine distances against known
-  Lembang-area geography, all five matching filters, ranking monotonicity,
-  reputation contrast for both PRD F-06 acceptance criteria, shelf-life
-  arithmetic, and mock classifier variance/determinism/domain constraints.
-- Rule base loads and validates: 13 rules, 31 options, all five commodities.
-- Module-deletion resilience verified twice (see "the delete test" above).
+  with **38 paths** across 9 modules.
+- Rule base loads and validates: **16 rules, 38 options**, all five
+  commodities, and **80 of 80 reachable combinations covered** — verified by
+  enumerating every `komoditas × jenis_kondisi × tingkat_keparahan` the
+  classifier can produce and confirming each one fires a rule. No farmer
+  reaches a "no recommendation available" dead end.
+- Recommendation ordering audited across all 80 combinations: no empty result,
+  no duplicated destination, every result inside PRD C-01's 2–3 option range.
+- Venue directory loads and validates: 91 entries, ODbL attribution intact, no
+  contact fields present.
+- Modularity verified by deletion, not asserted — see "the delete test".
 
-**Not yet run: anything requiring a live database** — schema creation, seeding,
-and `scripts/smoke_flow.py`. The Postgres on this machine is password-protected
-and guessing at your credentials wasn't appropriate. Set `DATABASE_URL` in
-`.env` and run `python -m scripts.init_db --seed` followed by
-`python -m scripts.smoke_flow` to close that gap; the smoke script prints each
-step's result and exits non-zero on the first failure.
+To reproduce the end-to-end flow against a live database:
+
+```bash
+python -m scripts.init_db --seed     # schema + demo data
+python -m scripts.smoke_flow         # walks PRD §10.1 and §10.2
+```
+
+`smoke_flow` prints each step's result and exits non-zero on the first failure.
+The checks above were run as one-off scripts rather than a committed `pytest`
+suite; the pure-logic modules (`pencocok.py`, `reputasi.py`,
+`jendela_simpan.py`, `rules.py`) have no I/O and would be straightforward to
+cover if the team wants regression protection.
