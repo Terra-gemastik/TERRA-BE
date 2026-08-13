@@ -146,7 +146,22 @@ class RecommendationService:
                 gabungan.append((prioritas, urutan, aturan, opsi, penyesuaian))
 
         gabungan.sort(key=lambda baris: (baris[0], baris[1]))
-        return [(a, o, p) for _, _, a, o, p in gabungan]
+
+        # More than one rule can fire for the same offer -- produce that is
+        # both badly bruised and partly rotten matches the bruising rule and
+        # the rot rule at once -- and two rules may route to the same place.
+        # Show each destination once. The sort already put the
+        # highest-priority copy first, so keeping the first occurrence keeps
+        # the better one (and its rule id, which is what the farmer is shown
+        # as the basis for the recommendation).
+        terlihat: set[str] = set()
+        unik: list[tuple[Aturan, Opsi, str | None]] = []
+        for _, _, aturan, opsi, penyesuaian in gabungan:
+            if opsi.nama in terlihat:
+                continue
+            terlihat.add(opsi.nama)
+            unik.append((aturan, opsi, penyesuaian))
+        return unik
 
     def _melewati_batas_kesegaran(self, penawaran: RingkasanPenawaran) -> bool:
         """PRD C-05: is this produce too aged for freshness-dependent options?

@@ -37,6 +37,91 @@
 #                        near-fresh. Aged or badly-stored produce pushes these
 #                        options down the list (PRD C-05).
 #   catatan              one line of context shown under the option.
+#
+# =============================================================================
+# SUMBER RUJUKAN  --  cited as [S1]..[S7] in the comments above each rule
+# =============================================================================
+# Only the ROUTING decisions (which condition goes to which buyer type, and
+# under what handling constraints) are sourced below. The Rp/kg figures are
+# NOT sourced -- see "CATATAN HARGA" at the end of this block.
+#
+# [S1] Marcos, C.N., de Evan, T., Molina-Alcaide, E., & Carro, M.D. (2019).
+#      "Nutritive value of tomato pomace for ruminants and its influence on
+#      in vitro methane production." Animals, 9(6), 343.
+#      https://doi.org/10.3390/ani9060343
+#      -> Tomato by-product averages 160 g crude protein, 572 g NDF and
+#         82.7 g ether extract per kg DM. Up to 180 g/kg of the diet can be
+#         included without harming rumen fermentation.
+#
+# [S2] Heuze, V., Tran, G., Boudon, A., Bastianelli, D., & Lebas, F. (2020).
+#      "Potato (Solanum tuberosum) by-products." Feedipedia, a programme by
+#      INRAE, CIRAD, AFZ and FAO.  https://www.feedipedia.org/node/23075
+#      -> Inclusion beyond 20% of diet DM depresses intake. CRITICAL:
+#         glycoalkaloids concentrate in the peel "due to greening, sun
+#         burning, or injury or wounding", causing "green potato death"
+#         (trembling, staggering, convulsions, weakness, diarrhoea, sudden
+#         death) in ruminants. Mechanical wounding is itself a trigger --
+#         which is exactly what severity `berat` describes.
+#
+# [S3] EFSA Panel on Contaminants in the Food Chain (CONTAM), Schrenk, D.,
+#      et al. (2020). "Risk assessment of glycoalkaloids in feed and food,
+#      in particular in potatoes and potato-derived products."
+#      EFSA Journal, 18(8), e06222.  https://doi.org/10.2903/j.efsa.2020.6222
+#      -> Greening is closely associated with rising solanine in the peel;
+#         sprouts reach 2,000-7,300 mg/kg fresh weight vs 20-100 mg/kg in
+#         sound tubers. NOTE HONESTLY: EFSA states that for FEED "no risk
+#         characterisation could be performed" due to insufficient data, so
+#         this source establishes the MECHANISM, not a numeric feed limit.
+#         The practical limit used here comes from [S2].
+#
+# [S4] Tran, G. (2016). "Carrot (Daucus carota)." Feedipedia, a programme by
+#      INRAE, CIRAD, AFZ and FAO.  https://www.feedipedia.org/node/539
+#      -> Cull carrots are an accepted energy feed: dairy cows up to 25 kg
+#         fresh/day, steers up to 40% of diet DM, rabbits up to 30% as
+#         dehydrated whole plant. Must be introduced progressively (8-10
+#         days) alongside fibrous feed to avoid acidosis from the high
+#         fermentable sugar load, and "should never be fed frozen or thawed,
+#         mouldy or rotten".
+#
+# [S5] Badan Standardisasi Nasional (2004). "SNI 19-7030-2004: Spesifikasi
+#      kompos dari sampah organik domestik."
+#      https://pesta.bsn.go.id/produk/detail/6756-sni19-7030-2004
+#      -> Indonesia's national compost specification: finished compost must
+#         reach a C/N ratio of 10-20, particle size 0.55-25 mm, and stated
+#         pathogen ceilings. This is why compost is a valid destination for
+#         material no longer fit for feed -- it has a national standard
+#         behind it, not just "throw it on a pile".
+#
+# [S6] Susetyo, H.P. (2023, 18 December). "Seberapa pentingkah kerugian
+#      akibat Penyakit Pasca Panen pada komoditas Hortikultura."
+#      Direktorat Jenderal Hortikultura, Kementerian Pertanian RI.
+#      https://hortikultura.pertanian.go.id/seberapa-pentingkah-kerugian-akibat-penyakit-pasca-panen-pada-komoditas-hortikultura/
+#      -> Mechanical injury (impact, compression, vibration) opens entry
+#         points for fungi and bacteria, which then proliferate in storage
+#         and transport and render produce unmarketable. This is the reason
+#         severity `berat` closes the human-food route: it is not that the
+#         produce is ugly, it is that the tissue is breached.
+#
+# [S7] Kazemi, M. (2025). "Recycling Agricultural Waste: Sustainable
+#      Solutions for Enhancing Livestock Nutrition." Veterinary Medicine and
+#      Science, 11(3), e70321.  https://doi.org/10.1002/vms3.70321
+#      -> General review: agricultural by-products can cut feed costs 10-30%;
+#         ensiling/fermentation raise digestibility. Cautions that
+#         composition varies batch to batch and that residues and
+#         anti-nutritional factors need watching -- the reason every rule
+#         below asks the farmer to sort before handing material over.
+#
+# CATATAN HARGA (read before trusting any Rp/kg number in this file)
+#   The `nilai_estimasi` ranges are NOT taken from the sources above. No
+#   public academic or government source was found that prices off-grade
+#   produce at the Indonesian farmgate -- a gap the team already recorded in
+#   master context ("No academic source was found for a direct price
+#   comparison between off-grade and standard-grade produce at farmgate").
+#   The figures in the rules added for severity `berat` were therefore
+#   deliberately COPIED from the existing sibling rule for the same commodity
+#   and the same destination, so the file stays internally consistent rather
+#   than inventing a second set of made-up numbers. They remain provisional
+#   and must be replaced with interview data (PRD §15).
 # =============================================================================
 
 versi: 1
@@ -98,6 +183,44 @@ aturan:
         jenis_usaha_pembeli: [peternak]
         butuh_kesegaran: false
         catatan: "Nilai rendah, tapi menyerap volume besar dengan cepat."
+
+  # Severe bruising / severe deformity. Sits between TOM-K1-K2-RINGAN (which
+  # keeps the human-food route open) and TOM-K3-K4 (rot). The human-food route
+  # closes here not because the fruit looks bad but because impact damage
+  # breaches the tissue and lets fungi and bacteria in [S6]; the flesh is still
+  # sound feed material [S1].
+  - id: TOM-K1-K2-BERAT
+    komoditas: tomat
+    jenis_kondisi: [K1, K2]
+    keparahan: [berat]
+    catatan_aturan: "Memar atau cacat berat: jalur konsumsi tertutup, nilai pakan masih ada."
+    opsi:
+      # [S1] tomato by-product carries 160 g CP and 82.7 g ether extract per kg
+      # DM, and is safe up to 180 g/kg of a fattening diet. [S7] notes batch
+      # variability, hence the sorting instruction.
+      - nama: "Pakan ternak (sapi/kambing)"
+        prioritas: 1
+        nilai_estimasi: {min: 500, max: 1200, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Buang bagian yang sudah berair atau berjamur dulu; sisanya masih bergizi untuk ternak."
+      # [S5] SNI 19-7030-2004 -- compost is a standards-backed destination, not
+      # a dumping ground.
+      - nama: "Bahan baku kompos"
+        prioritas: 2
+        nilai_estimasi: {min: 200, max: 500, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Menerima kondisi paling buruk sekalipun; nilai kecil tapi pasti terserap."
+      - nama: "Kompos mandiri untuk lahan sendiri"
+        prioritas: 3
+        nilai_estimasi: {min: 0, max: 300, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: []
+        butuh_kesegaran: false
+        catatan: "Tidak menghasilkan uang langsung, tapi menghemat biaya pupuk musim depan."
 
   - id: TOM-K3-K4
     komoditas: tomat
@@ -175,6 +298,42 @@ aturan:
         butuh_kesegaran: false
         catatan: "Wajib direbus dulu bila ada bagian yang menghijau."
 
+  # SAFETY-CRITICAL RULE -- read [S2] before editing.
+  # Potato is the one commodity where severe mechanical damage is not merely a
+  # value problem but a toxicity problem. Feedipedia [S2] lists "injury or
+  # wounding" alongside greening and sun-burning as a cause of glycoalkaloid
+  # accumulation in the peel, which produces "green potato death" in ruminants
+  # (trembling, staggering, convulsions, weakness, diarrhoea, sudden death).
+  # Severity `berat` IS wounding, so this rule raises the effort level and
+  # carries the sorting/boiling instruction rather than treating the tubers as
+  # ordinary feed. [S3] documents the same mechanism for greening (sprouts
+  # reach 2,000-7,300 mg/kg FW against 20-100 mg/kg in sound tubers) but
+  # explicitly declines to set a feed threshold, so the practical ceiling of
+  # 20% of diet DM comes from [S2].
+  - id: KEN-K1-K2-BERAT
+    komoditas: kentang
+    jenis_kondisi: [K1, K2]
+    keparahan: [berat]
+    catatan_aturan: "Kentang luka berat: wajib sortir bagian hijau/luka sebelum dipakai sebagai pakan."
+    opsi:
+      - nama: "Pakan ternak setelah sortir dan direbus"
+        prioritas: 1
+        nilai_estimasi: {min: 500, max: 1000, satuan: "Rp/kg"}
+        tingkat_upaya: sedang
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Wajib buang bagian yang menghijau atau bertunas dan rebus dulu -- bagian luka menyimpan racun solanin."
+      # Compost sidesteps the glycoalkaloid issue entirely: [S5] SNI
+      # 19-7030-2004 sets the finished-compost target (C/N 10-20). This is the
+      # zero-risk destination when sorting is not practical.
+      - nama: "Bahan baku kompos"
+        prioritas: 2
+        nilai_estimasi: {min: 200, max: 450, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Pilihan paling aman bila tidak sempat menyortir; kompos tidak terpengaruh racun solanin."
+
   - id: KEN-K3-K5
     komoditas: kentang
     jenis_kondisi: [K3, K5]
@@ -235,6 +394,36 @@ aturan:
         jenis_usaha_pembeli: [peternak]
         butuh_kesegaran: false
         catatan: "Peternak kecil biasanya mengambil sendiri dalam jumlah rutin."
+
+  # Severely cracked, split or bruised carrots. [S4] treats cull carrots as a
+  # legitimate energy feed rather than waste: dairy cows take up to 25 kg
+  # fresh/day and steers up to 40% of diet DM. Two handling constraints from
+  # the same source drive the wording below -- carrots must be introduced
+  # gradually (8-10 days) alongside fibrous feed because the high fermentable
+  # sugar load can trigger acidosis, and they "should never be fed frozen or
+  # thawed, mouldy or rotten". The mouldy exclusion is why the sorting note is
+  # not optional here.
+  - id: WOR-K1-K2-BERAT
+    komoditas: wortel
+    jenis_kondisi: [K1, K2]
+    keparahan: [berat]
+    catatan_aturan: "Wortel retak/memar berat: masih pakan berenergi, asalkan tidak berjamur."
+    opsi:
+      - nama: "Pakan ternak (sapi/kambing/kelinci)"
+        prioritas: 1
+        nilai_estimasi: {min: 500, max: 1100, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [peternak]
+        butuh_kesegaran: false
+        catatan: "Jangan berikan yang sudah berjamur. Peternak perlu menaikkan porsinya bertahap selama seminggu."
+      # [S5] SNI 19-7030-2004.
+      - nama: "Bahan baku kompos"
+        prioritas: 2
+        nilai_estimasi: {min: 200, max: 450, satuan: "Rp/kg"}
+        tingkat_upaya: rendah
+        jenis_usaha_pembeli: [produsen_kompos]
+        butuh_kesegaran: false
+        catatan: "Menyerap volume apa pun tanpa syarat kondisi."
 
   - id: WOR-K3
     komoditas: wortel

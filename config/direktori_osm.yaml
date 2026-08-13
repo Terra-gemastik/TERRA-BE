@@ -1,0 +1,669 @@
+# ===========================================================================
+# DIREKTORI PEMBELI -- BAGIAN DATA TERBUKA (OpenStreetMap)
+# ===========================================================================
+# BERKAS INI DIHASILKAN OTOMATIS. Jangan diedit dengan tangan --
+# perubahan akan hilang saat `python -m scripts.ingest_osm` dijalankan lagi.
+# Entri hasil kurasi tim atau kontribusi petani TIDAK boleh ditaruh di sini;
+# gunakan berkas direktori terpisah supaya kewajiban share-alike ODbL tidak
+# ikut mengenai data milik tim sendiri (panduan OSMF 'Collective Database').
+#
+# ---------------------------------------------------------------------------
+# SUMBER DAN LISENSI  --  WAJIB DITAMPILKAN, JANGAN DIHAPUS
+# ---------------------------------------------------------------------------
+#   Sumber : OpenStreetMap, diambil lewat Overpass API
+#   Lisensi: Open Database License (ODbL) 1.0
+#   Atribusi WAJIB di mana pun data ini ditampilkan:
+#       © OpenStreetMap contributors
+#   Keterangan lisensi: https://www.openstreetmap.org/copyright
+#
+# CATATAN AKURASI
+#   Data ini belum diverifikasi tim. Tidak ada nomor kontak yang diambil --
+#   OSM hampir tidak punya untuk wilayah ini, dan nomor usaha kecil di
+#   Indonesia umumnya nomor pribadi (data pribadi menurut UU 27/2022).
+#   Aplikasi menampilkan entri ini sebagai 'belum diverifikasi', tanpa kontak.
+# ===========================================================================
+
+versi: 1
+sumber: osm
+lisensi: ODbL-1.0
+atribusi: "© OpenStreetMap contributors"
+# kueri: pusat -6.8118, 107.6175 -- radius 40 km
+
+entri:
+  - id: OSM-W1479727676
+    nama: "AlJabbar Market"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.947131, longitude: 107.705863}
+    sumber: osm
+    referensi_osm: "way/1479727676"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N11064427820
+    nama: "Cicadas market"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.909463, longitude: 107.641465}
+    sumber: osm
+    referensi_osm: "node/11064427820"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N13707834762
+    nama: "Nizer"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.766359, longitude: 107.840986}
+    sumber: osm
+    referensi_osm: "node/13707834762"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N13707795892
+    nama: "Paris Lubis"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.819244, longitude: 107.871058}
+    sumber: osm
+    referensi_osm: "node/13707795892"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W894855035
+    nama: "Pasar"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.845444, longitude: 107.927004}
+    sumber: osm
+    referensi_osm: "way/894855035"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W513990483
+    nama: "Pasar Ancol"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.932384, longitude: 107.615512}
+    sumber: osm
+    referensi_osm: "way/513990483"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N9740609729
+    nama: "Pasar Andir"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.919134, longitude: 107.590695}
+    sumber: osm
+    referensi_osm: "node/9740609729"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1233613990
+    nama: "Pasar Andir Trade Center"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.917857, longitude: 107.590449}
+    sumber: osm
+    referensi_osm: "way/1233613990"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W462559612
+    nama: "Pasar Antri Baru Cimahi"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.880286, longitude: 107.538259}
+    sumber: osm
+    referensi_osm: "way/462559612"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1382929132
+    nama: "Pasar Astana Anyar"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.930885, longitude: 107.600763}
+    sumber: osm
+    referensi_osm: "way/1382929132"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1426401008
+    nama: "Pasar Atas Kota Cimahi"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.869430, longitude: 107.542913}
+    sumber: osm
+    referensi_osm: "way/1426401008"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N10799659234
+    nama: "Pasar Babakan Surabaya"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.910771, longitude: 107.643772}
+    sumber: osm
+    referensi_osm: "node/10799659234"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N5809461697
+    nama: "Pasar Baleendah"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -7.000034, longitude: 107.629981}
+    sumber: osm
+    referensi_osm: "node/5809461697"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W418955040
+    nama: "Pasar Baru"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.917497, longitude: 107.603769}
+    sumber: osm
+    referensi_osm: "way/418955040"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W518755162
+    nama: "Pasar Barukai"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.810959, longitude: 107.558992}
+    sumber: osm
+    referensi_osm: "way/518755162"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N9805527690
+    nama: "Pasar Cangkring"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.923534, longitude: 107.581504}
+    sumber: osm
+    referensi_osm: "node/9805527690"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1161121779
+    nama: "Pasar Cicaheum"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.903088, longitude: 107.656763}
+    sumber: osm
+    referensi_osm: "way/1161121779"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W217527479
+    nama: "Pasar Cicalengka"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.990268, longitude: 107.841380}
+    sumber: osm
+    referensi_osm: "way/217527479"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W584908593
+    nama: "Pasar Cihapit"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.908548, longitude: 107.622497}
+    sumber: osm
+    referensi_osm: "way/584908593"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W263441027
+    nama: "Pasar Cihaurgeulis"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.899290, longitude: 107.627687}
+    sumber: osm
+    referensi_osm: "way/263441027"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N10006692431
+    nama: "Pasar Cijerah"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.926762, longitude: 107.565032}
+    sumber: osm
+    referensi_osm: "node/10006692431"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W185039739
+    nama: "Pasar Cikapundung"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.918984, longitude: 107.608853}
+    sumber: osm
+    referensi_osm: "way/185039739"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635867139
+    nama: "PASAR CILILIN"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.946994, longitude: 107.458464}
+    sumber: osm
+    referensi_osm: "way/635867139"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W246026082
+    nama: "Pasar Cimalaka"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.814613, longitude: 107.950225}
+    sumber: osm
+    referensi_osm: "way/246026082"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N9819588200
+    nama: "Pasar Cimindi Cimahi"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.898020, longitude: 107.556230}
+    sumber: osm
+    referensi_osm: "node/9819588200"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W406604179
+    nama: "Pasar Cimol Gedebage"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.931891, longitude: 107.697528}
+    sumber: osm
+    referensi_osm: "way/406604179"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W790541347
+    nama: "Pasar Ciparay"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -7.035369, longitude: 107.713606}
+    sumber: osm
+    referensi_osm: "way/790541347"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1382636266
+    nama: "Pasar Ciroyom"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.915266, longitude: 107.589512}
+    sumber: osm
+    referensi_osm: "way/1382636266"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635818767
+    nama: "Pasar Ciroyom Baru"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.914504, longitude: 107.587474}
+    sumber: osm
+    referensi_osm: "way/635818767"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1502656057
+    nama: "Pasar Curug Agung"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.842864, longitude: 107.494066}
+    sumber: osm
+    referensi_osm: "way/1502656057"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635865569
+    nama: "Pasar Desa Mukapayung"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.987154, longitude: 107.439403}
+    sumber: osm
+    referensi_osm: "way/635865569"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635488353
+    nama: "PASAR DESA SARINAGEN"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.944623, longitude: 107.359731}
+    sumber: osm
+    referensi_osm: "way/635488353"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1463721629
+    nama: "Pasar Gang Saleh"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.911423, longitude: 107.597024}
+    sumber: osm
+    referensi_osm: "way/1463721629"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1222745306
+    nama: "Pasar Ikan Modern"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -7.030943, longitude: 107.540212}
+    sumber: osm
+    referensi_osm: "way/1222745306"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1062328859
+    nama: "Pasar Induk Caringin"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.943224, longitude: 107.582387}
+    sumber: osm
+    referensi_osm: "way/1062328859"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W374697406
+    nama: "Pasar Induk Gedebage"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.934525, longitude: 107.697653}
+    sumber: osm
+    referensi_osm: "way/374697406"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W293265189
+    nama: "Pasar Inpres Subang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.548838, longitude: 107.769981}
+    sumber: osm
+    referensi_osm: "way/293265189"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W474135521
+    nama: "Pasar Jalancagak"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.678813, longitude: 107.686466}
+    sumber: osm
+    referensi_osm: "way/474135521"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W474139454
+    nama: "Pasar Kasomalang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.698007, longitude: 107.736736}
+    sumber: osm
+    referensi_osm: "way/474139454"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W632230386
+    nama: "Pasar Kembar Mas"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.946793, longitude: 107.609257}
+    sumber: osm
+    referensi_osm: "way/632230386"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1467230384
+    nama: "Pasar Kiaracondong"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.926254, longitude: 107.645129}
+    sumber: osm
+    referensi_osm: "way/1467230384"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W185930835
+    nama: "Pasar Kordon"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.954138, longitude: 107.639267}
+    sumber: osm
+    referensi_osm: "way/185930835"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W633223487
+    nama: "Pasar Leuwipanjang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.938693, longitude: 107.597163}
+    sumber: osm
+    referensi_osm: "way/633223487"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W416041501
+    nama: "Pasar makanan"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.897540, longitude: 107.620064}
+    sumber: osm
+    referensi_osm: "way/416041501"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1481271829
+    nama: "Pasar Margahayu"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.975044, longitude: 107.561469}
+    sumber: osm
+    referensi_osm: "way/1481271829"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1267349408
+    nama: "Pasar Maruyung"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -7.100076, longitude: 107.704990}
+    sumber: osm
+    referensi_osm: "way/1267349408"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1382372445
+    nama: "Pasar Modern Sinpasa"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.952227, longitude: 107.698167}
+    sumber: osm
+    referensi_osm: "way/1382372445"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N10799672871
+    nama: "Pasar Montana"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.941720, longitude: 107.607031}
+    sumber: osm
+    referensi_osm: "node/10799672871"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1465181825
+    nama: "Pasar Palasari"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.931832, longitude: 107.622727}
+    sumber: osm
+    referensi_osm: "way/1465181825"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W512057572
+    nama: "Pasar Pamoyanan"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.903503, longitude: 107.596198}
+    sumber: osm
+    referensi_osm: "way/512057572"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1341772206
+    nama: "Pasar Panorama"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.817198, longitude: 107.622988}
+    sumber: osm
+    referensi_osm: "way/1341772206"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1449322619
+    nama: "Pasar Parahyangan"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.868583, longitude: 107.464442}
+    sumber: osm
+    referensi_osm: "way/1449322619"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1466387252
+    nama: "Pasar Patrol"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.952901, longitude: 107.524086}
+    sumber: osm
+    referensi_osm: "way/1466387252"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W472430638
+    nama: "Pasar Pujasera"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.568351, longitude: 107.758992}
+    sumber: osm
+    referensi_osm: "way/472430638"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635479695
+    nama: "PASAR RAJAMANDALA"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.832645, longitude: 107.348447}
+    sumber: osm
+    referensi_osm: "way/635479695"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W896609016
+    nama: "Pasar Rametuk"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.941318, longitude: 107.640400}
+    sumber: osm
+    referensi_osm: "way/896609016"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N9816226618
+    nama: "Pasar Rancabentang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.905691, longitude: 107.559049}
+    sumber: osm
+    referensi_osm: "node/9816226618"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N1308641741
+    nama: "Pasar Rebo"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.564699, longitude: 107.455800}
+    sumber: osm
+    referensi_osm: "node/1308641741"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W632364478
+    nama: "PASAR SABTU"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.943408, longitude: 107.289988}
+    sumber: osm
+    referensi_osm: "way/632364478"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W799423280
+    nama: "Pasar Sadang Serang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.892011, longitude: 107.625058}
+    sumber: osm
+    referensi_osm: "way/799423280"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W474239325
+    nama: "Pasar Sagalaherang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.670320, longitude: 107.657011}
+    sumber: osm
+    referensi_osm: "way/474239325"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635479694
+    nama: "PASAR SAGULING"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.833219, longitude: 107.348950}
+    sumber: osm
+    referensi_osm: "way/635479694"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W362006243
+    nama: "Pasar Sandang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.846992, longitude: 107.925309}
+    sumber: osm
+    referensi_osm: "way/362006243"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N1870972248
+    nama: "Pasar Sarijadi"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.884010, longitude: 107.574980}
+    sumber: osm
+    referensi_osm: "node/1870972248"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W523239489
+    nama: "Pasar Sarijadi"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.874579, longitude: 107.576191}
+    sumber: osm
+    referensi_osm: "way/523239489"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1480093836
+    nama: "Pasar Sayati"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.967712, longitude: 107.573905}
+    sumber: osm
+    referensi_osm: "way/1480093836"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W153283538
+    nama: "Pasar Sederhana"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.890449, longitude: 107.599297}
+    sumber: osm
+    referensi_osm: "way/153283538"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W660635601
+    nama: "Pasar Segar"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.963042, longitude: 107.562657}
+    sumber: osm
+    referensi_osm: "way/660635601"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1477361838
+    nama: "Pasar Sehat Soreang"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -7.028930, longitude: 107.520014}
+    sumber: osm
+    referensi_osm: "way/1477361838"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635495724
+    nama: "Pasar Senen"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.975917, longitude: 107.317016}
+    sumber: osm
+    referensi_osm: "way/635495724"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W713601377
+    nama: "Pasar Senen"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.541745, longitude: 107.437530}
+    sumber: osm
+    referensi_osm: "way/713601377"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N9759461431
+    nama: "Pasar Simpang Dago"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.884467, longitude: 107.614021}
+    sumber: osm
+    referensi_osm: "node/9759461431"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W633756011
+    nama: "Pasar Sukahaji"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.928049, longitude: 107.585852}
+    sumber: osm
+    referensi_osm: "way/633756011"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W635500710
+    nama: "PASAR SUKAJADI CICANGKANGGIRANG"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -7.002994, longitude: 107.373320}
+    sumber: osm
+    referensi_osm: "way/635500710"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W382982559
+    nama: "Pasar Sumber Hurip"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.940178, longitude: 107.664381}
+    sumber: osm
+    referensi_osm: "way/382982559"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W362006245
+    nama: "Pasar Tradisional"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.846804, longitude: 107.926777}
+    sumber: osm
+    referensi_osm: "way/362006245"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N9756255541
+    nama: "Pasar Tradisional Haurmekar"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.893580, longitude: 107.619334}
+    sumber: osm
+    referensi_osm: "node/9756255541"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N1342928034
+    nama: "Pasar Tradisional Simpang Dago"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.884750, longitude: 107.613958}
+    sumber: osm
+    referensi_osm: "node/1342928034"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1475203693
+    nama: "Pasar Ujungberung"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.913791, longitude: 107.702535}
+    sumber: osm
+    referensi_osm: "way/1475203693"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W1060183316
+    nama: "Pasar ulekan pagarsih"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.923365, longitude: 107.595567}
+    sumber: osm
+    referensi_osm: "way/1060183316"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W182985175
+    nama: "Penampungan Susu"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.811378, longitude: 107.636438}
+    sumber: osm
+    referensi_osm: "way/182985175"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N13591858103
+    nama: "Putra Banjar"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.917211, longitude: 107.707239}
+    sumber: osm
+    referensi_osm: "node/13591858103"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N13707834750
+    nama: "Putra Buah"
+    jenis_usaha: lainnya
+    koordinat: {latitude: -6.766839, longitude: 107.841717}
+    sumber: osm
+    referensi_osm: "node/13707834750"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N1308703754
+    nama: "gamunur farm"
+    jenis_usaha: peternak
+    koordinat: {latitude: -6.996353, longitude: 107.822223}
+    sumber: osm
+    referensi_osm: "node/1308703754"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W819700744
+    nama: "Kelompok Peternakan Sapi"
+    jenis_usaha: peternak
+    koordinat: {latitude: -6.533984, longitude: 107.705750}
+    sumber: osm
+    referensi_osm: "way/819700744"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W520711136
+    nama: "peternakan"
+    jenis_usaha: peternak
+    koordinat: {latitude: -6.801853, longitude: 107.602247}
+    sumber: osm
+    referensi_osm: "way/520711136"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W819704799
+    nama: "Peternakan Ayam"
+    jenis_usaha: peternak
+    koordinat: {latitude: -6.524128, longitude: 107.711347}
+    sumber: osm
+    referensi_osm: "way/819704799"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W819704800
+    nama: "Peternakan Ayam"
+    jenis_usaha: peternak
+    koordinat: {latitude: -6.525475, longitude: 107.714505}
+    sumber: osm
+    referensi_osm: "way/819704800"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W824963438
+    nama: "peternakan ayam ewan jaya"
+    jenis_usaha: peternak
+    koordinat: {latitude: -7.043049, longitude: 107.605275}
+    sumber: osm
+    referensi_osm: "way/824963438"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-N1935305290
+    nama: "Peternakan Sapi"
+    jenis_usaha: peternak
+    koordinat: {latitude: -6.803109, longitude: 107.641194}
+    sumber: osm
+    referensi_osm: "node/1935305290"
+    status_verifikasi: dari_sumber_terbuka
+  - id: OSM-W711969365
+    nama: "Rumah kompos"
+    jenis_usaha: produsen_kompos
+    koordinat: {latitude: -6.831969, longitude: 107.701954}
+    sumber: osm
+    referensi_osm: "way/711969365"
+    status_verifikasi: dari_sumber_terbuka
