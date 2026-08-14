@@ -24,10 +24,10 @@ from terra.core.errors import TidakDitemukan
 from terra.core.geo import jarak_haversine
 from terra.core.ids import PREFIX_KECOCOKAN, buat_id
 
-from .direktori import EntriDirektori, muat
+from . import osm
 from .pencocok import nilai, saring
 from .ports import PortListing, PortNotifikasi, PortPengguna, PortReputasi
-from .repository import KecocokanRepository
+from .repository import KecocokanRepository, TempatRepository
 from .schemas import (
     HasilPencocokanResponse,
     KecocokanTercatat,
@@ -46,9 +46,11 @@ class MatchingService:
         pengguna: PortPengguna,
         reputasi: PortReputasi,
         notifikasi: PortNotifikasi,
+        tempat: TempatRepository | None = None,
     ) -> None:
         self._conn = conn
         self._repo = repo
+        self._tempat = tempat or TempatRepository(conn)
         self._listing = listing
         self._pengguna = pengguna
         self._reputasi = reputasi
@@ -212,83 +214,101 @@ class MatchingService:
     ) -> TempatPenyaluranResponse:
         """Nearby places that could take this harvest, from open data.
 
-        This is the answer to "nobody is registered near me, now what?". It is
-        kept deliberately apart from `cari_pembeli`: those are buyers who
-        posted a demand, these are only locations that exist. Nothing here has
-        agreed to buy anything, so no price, no reputation and no contact is
-        returned -- and every row says it is unverified.
+        The answer to "nobody is registered near me, now what?". Kept apart
+        from `cari_pembeli` on purpose: those are buyers who posted a demand,
+        these are only locations that exist. Nothing here has agreed to buy
+        anything, so no price, no reputation and no contact is returned, and
+        every row is marked unverified.
+
+        COVERAGE IS FETCHED, NOT SHIPPED
+            The first time anyone asks about an area, it is looked up on
+            OpenStreetMap and stored; afterwards it is served from the
+            database. An earlier version read a file generated once for one
+            region, so a farmer outside it saw an empty screen at any radius.
+
+            If OpenStreetMap is unreachable the lookup is skipped and whatever
+            is already stored is returned -- an optional screen must not be
+            able to break on someone else's outage.
         """
         penawaran = await self._listing.ambil_penawaran(id_penawaran)
         if penawaran is None:
             raise TidakDitemukan(f"Penawaran {id_penawaran} tidak ditemukan.")
 
         radius = radius_km or get_settings().default_radius_km
-        direktori = muat()
+        lat = penawaran.koordinat.latitude
+        lon = penawaran.koordinat.longitude
 
-        dekat: list[TempatSekitar] = []
-        for entri in direktori.entri:
-            jarak = jarak_haversine(
-                penawaran.koordinat.latitude,
-                penawaran.koordinat.longitude,
-                entri.koordinat.latitude,
-                entri.koordinat.longitude,
-            )
-            if jarak > radius:
-                continue
-            dekat.append(
-                TempatSekitar(
-                    id=entri.id,
-                    nama=entri.nama,
-                    jenis_usaha=entri.jenis_usaha,
-                    jarak_km=round(jarak, 2),
-                    status_verifikasi=entri.status_verifikasi,
-                    keterangan=self._keterangan_tempat(entri),
+        baru_terindeks = 0
+        if not await self._tempat.wilayah_sudah_diindeks(lat, lon, radius):
+            ditemukan = await osm.cari_tempat(lat, lon, radius)
+            if ditemukan is not None:
+                # Only mark the area indexed when the lookup actually
+                # succeeded. An empty result is a real answer and worth
+                # remembering; a timeout or a rate limit is not, and recording
+                # it would blacklist the area permanently.
+                if ditemukan:
+                    baru_terindeks = await self._tempat.simpan_banyak(ditemukan)
+                await self._tempat.catat_wilayah(
+                    id_wilayah=f"w_{lat:.2f}_{lon:.2f}_{radius}",
+                    lat=lat,
+                    lon=lon,
+                    radius_km=radius,
+                    jumlah=len(ditemukan),
                 )
-            )
 
-        dekat.sort(key=lambda t: t.jarak_km)
+        baris = await self._tempat.sekitar(lat, lon, radius)
+        dekat = [
+            TempatSekitar(
+                id=b["id_tempat"],
+                nama=b["nama"],
+                jenis_usaha=JenisUsaha(b["jenis_usaha"]),
+                jarak_km=round(b["jarak_km"], 2),
+                status_verifikasi=b["status_verifikasi"],
+                keterangan=self._keterangan_tempat(
+                    JenisUsaha(b["jenis_usaha"]), b["status_verifikasi"]
+                ),
+            )
+            for b in baris
+        ]
 
         return TempatPenyaluranResponse(
             id_penawaran=id_penawaran,
             radius_km=radius,
             jumlah=len(dekat),
             tempat=dekat,
-            pesan=self._pesan_tempat(len(dekat), len(direktori.entri), radius),
-            atribusi=direktori.atribusi,
-            lisensi=direktori.lisensi,
+            pesan=self._pesan_tempat(len(dekat), radius, baru_terindeks),
+            atribusi=osm.ATRIBUSI,
+            lisensi=osm.LISENSI,
         )
 
-    def _keterangan_tempat(self, entri: EntriDirektori) -> str:
+    def _keterangan_tempat(self, jenis_usaha: JenisUsaha, status: str) -> str:
         """Say plainly what this is and, just as plainly, what it is not."""
         jenis = {
             JenisUsaha.pengolah_pangan: "Pengolah pangan",
             JenisUsaha.peternak: "Peternak",
             JenisUsaha.produsen_kompos: "Produsen kompos",
             JenisUsaha.lainnya: "Pasar atau tempat penampungan",
-        }[entri.jenis_usaha]
+        }[jenis_usaha]
 
-        if entri.status_verifikasi == "dari_sumber_terbuka":
+        if status == "dari_sumber_terbuka":
             return (
                 f"{jenis}. Dari peta terbuka, belum diverifikasi tim dan belum "
                 "tentu menerima hasil panen -- hubungi atau datangi dulu."
             )
         return f"{jenis}. Sudah diverifikasi tim."
 
-    def _pesan_tempat(self, jumlah: int, total: int, radius: int) -> str:
+    def _pesan_tempat(self, jumlah: int, radius: int, baru: int) -> str:
         if jumlah:
+            tambahan = f" {baru} di antaranya baru diindeks." if baru else ""
             return (
                 f"{jumlah} tempat dalam radius {radius} km, diurutkan dari yang "
-                "terdekat. Ini bukan pembeli terdaftar -- belum ada yang "
-                "menyatakan mau membeli."
-            )
-        if total == 0:
-            return (
-                "Data tempat penyaluran belum tersedia. Jalankan "
-                "`python -m scripts.ingest_osm` untuk wilayah ini."
+                f"terdekat.{tambahan} Ini bukan pembeli terdaftar -- belum ada "
+                "yang menyatakan mau membeli."
             )
         return (
-            f"Tidak ada tempat yang tercatat dalam radius {radius} km. Coba "
-            "bagikan kartu penawaran ke grup WhatsApp/Facebook sebagai alternatif."
+            f"Tidak ada tempat terbuka yang tercatat dalam radius {radius} km "
+            "di sekitar Anda. Coba bagikan kartu penawaran ke grup "
+            "WhatsApp/Facebook sebagai alternatif."
         )
 
     async def kecocokan_penawaran(self, id_penawaran: str) -> list[KecocokanTercatat]:

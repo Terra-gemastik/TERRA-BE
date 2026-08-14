@@ -109,7 +109,17 @@ class CommunityService:
         for penawaran in penawaran_aktif:
             p = profil.get(penawaran.id_petani)
             lokasi = self._lokasi_umum(penawaran, p.alamat_umum if p else None)
-            if wilayah and wilayah.lower() not in lokasi.lower():
+            # Region filtering matches the farmer's typed address OR the
+            # coarse coordinate label.
+            #
+            # `alamat_umum` is optional at registration, and when it is blank
+            # `_lokasi_umum` falls back to "sekitar -6.8, 107.6". Matching only
+            # against the typed text made every farmer who skipped that field
+            # invisible on a filtered board -- silently excluded from G-03 for
+            # leaving an optional field empty. Checking both is the cheap fix;
+            # filtering by distance from the viewer would be the better one,
+            # and is worth doing once the board has a location to filter from.
+            if wilayah and not self._cocok_wilayah(wilayah, lokasi, p):
                 continue
             baris.append(
                 PenawaranRingkasPapan(
@@ -161,6 +171,18 @@ class CommunityService:
         )
 
     # -- internals ---------------------------------------------------------
+    def _cocok_wilayah(self, dicari: str, lokasi: str, profil) -> bool:
+        """Does this offer belong to the region being browsed?"""
+        cari = dicari.strip().lower()
+        if not cari:
+            return True
+        if cari in lokasi.lower():
+            return True
+        # A farmer with no typed address still has one on their profile
+        # sometimes; check that too before excluding them.
+        alamat = (getattr(profil, "alamat_umum", None) or "").lower()
+        return bool(alamat) and cari in alamat
+
     def _lokasi_umum(
         self, penawaran: RingkasanPenawaran, alamat_umum: str | None
     ) -> str:

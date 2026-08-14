@@ -8,7 +8,6 @@ hanya yang menulis kode.
 |---|---|
 | `rule_base.yaml` | Rekomendasi penyaluran: komoditas + kondisi → 2-3 pilihan |
 | `shelf_life.yaml` | Perkiraan sisa umur simpan → penanda "mendesak" |
-| `direktori_osm.yaml` | Calon tempat penyaluran dari OpenStreetMap — **dihasilkan otomatis, jangan diedit tangan** |
 
 Mengubah isi kedua berkas ini **tidak perlu deploy ulang saat pengembangan
 lokal** — server membaca ulang berkas secara otomatis begitu tanggal ubahnya
@@ -136,67 +135,26 @@ biasa. Jangan turunkan peringatan itu tanpa sumber baru yang membantahnya.
 
 ---
 
-## `direktori_osm.yaml` — calon tempat penyaluran dari data terbuka
+## Tempat penyaluran (bukan berkas di folder ini)
 
-Mesin rekomendasi bisa menyebut jenis tempat penyaluran ("titip ke pasar
-induk", "jual ke pengolah pangan") walaupun belum ada pembeli terdaftar — tapi
-selama ini tidak tahu **di mana** tempat-tempat itu berada. Berkas ini
-mengisinya untuk tempat yang sifatnya fasilitas publik.
+Daftar pasar, peternakan, dan rumah kompos di sekitar petani **tidak lagi
+disimpan sebagai berkas**. Dulu berupa YAML hasil satu kali pengambilan, yang
+artinya hanya wilayah itu yang punya data — petani di luar Bandung Barat
+melihat layar kosong berapa pun radiusnya.
 
-Perbarui dengan:
+Sekarang data diambil dari OpenStreetMap saat pertama kali ada yang membuka
+wilayah tersebut, lalu disimpan di basis data (`tempat_penyaluran`). Cakupan
+tumbuh sendiri seiring pemakaian.
+
+Untuk menghangatkan wilayah lebih awal (mis. sebelum demo), supaya petani
+pertama tidak menunggu:
 
 ```bash
-python -m scripts.ingest_osm                       # Lembang, radius 40 km
-python -m scripts.ingest_osm --lat -7.2 --lon 112.7 --radius 30
+python -m scripts.ingest_osm --lat -7.2575 --lon 112.7521 --radius 40
 ```
 
-### ⚠️ Kewajiban lisensi — jangan dihapus
-
-Data ini berasal dari **OpenStreetMap** dan berlisensi **ODbL 1.0**. Dua
-kewajiban melekat padanya:
-
-1. **Atribusi.** Di mana pun entri ini ditampilkan — layar aplikasi, kartu
-   berbagi, slide presentasi — harus tertulis **"© OpenStreetMap
-   contributors"** beserta keterangan lisensinya. Ini bukan opsional.
-2. **Share-alike.** Mengekstrak OSM ke berkas kita sendiri menghasilkan
-   *Derivative Database* menurut ODbL. Karena itu entri OSM disimpan di
-   **berkas terpisah** dan **tidak boleh dicampur** dengan entri hasil kurasi
-   tim atau kontribusi petani — mengikuti panduan OSMF *"Collective
-   Database"*, supaya kewajiban share-alike tidak ikut mengenai data milik tim
-   sendiri.
-
-Batas wajar Overpass API sekitar 10.000 permintaan/hari; skrip ini memakai
-**satu** permintaan. Jangan dijadwalkan berulang — jalankan ulang hanya kalau
-wilayahnya berubah.
-
-### Yang sengaja TIDAK diambil
-
-Tidak ada nomor telepon, email, atau nama pemilik. Dua alasan: OSM hampir
-tidak punya data itu untuk wilayah ini (5 dari 172 entri bernama, dan tidak
-satu pun relevan), dan nomor "usaha" milik usaha kecil di Indonesia biasanya
-nomor pribadi — data pribadi menurut **UU 27/2022 (PDP)**. Nomor kontak masuk
-ke direktori lewat persetujuan, tidak pernah lewat scraper.
-
-### Kualitas data: jujur soal cakupannya
-
-Hasil untuk Lembang radius 40 km:
-
-| Jenis usaha | Jumlah | Penilaian |
-|---|---|---|
-| `lainnya` (pasar) | 83 | **Bagus.** 76 di antaranya bernama "Pasar …" — pasar tradisional sungguhan |
-| `peternak` | 7 | Sedikit tapi nyata (peternakan ayam/sapi) |
-| `produsen_kompos` | 1 | Sangat sedikit |
-| `pengolah_pangan` | **0** | **Tidak ada sama sekali** |
-
-Kesimpulan pentingnya: **data terbuka menyelesaikan masalah "pasar", bukan
-masalah "pembeli industri".** Pengolah pangan — jenis pembeli bernilai
-tertinggi di basis aturan — tidak terwakili sedikit pun. Kategori itu hanya
-bisa diisi lewat pendaftaran mandiri, kurasi tim, atau kontribusi petani.
-
-Semua entri ditandai `status_verifikasi: dari_sumber_terbuka`, artinya
-aplikasi menampilkannya sebagai **belum diverifikasi dan tanpa kontak**.
-Sebagian derau masih lolos (mis. "Nizer", "Paris Lubis"), dan itu memang
-diterima — statusnya sudah jujur ke petani.
+Lisensi ODbL tetap berlaku: atribusi "© OpenStreetMap contributors" wajib
+tampil di mana pun data ini muncul, dan API mengirimkannya bersama data.
 
 ### Yang TIDAK didukung sumber: angka rupiah
 

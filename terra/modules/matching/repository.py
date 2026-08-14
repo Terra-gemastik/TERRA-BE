@@ -128,3 +128,113 @@ class KecocokanRepository:
                 (id_pembeli, batas),
             )
             return list(await cur.fetchall())
+
+
+class TempatRepository:
+    """Open-data venues, filled on demand from OpenStreetMap.
+
+    Owned by `matching`. Rows carry no contact details by design -- see
+    `osm.py` for why.
+    """
+
+    def __init__(self, conn) -> None:
+        self._conn = conn
+
+    async def wilayah_sudah_diindeks(
+        self, lat: float, lon: float, radius_km: int
+    ) -> bool:
+        """Has an earlier fetch already covered this point?
+
+        Uses a bounding box in SQL rather than exact Haversine: this only
+        decides whether to spend a network call, so being slightly generous is
+        the right trade. A point counts as covered when it falls inside a
+        previously indexed circle.
+        """
+        async with self._conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT 1
+                  FROM wilayah_terindeks
+                 WHERE radius_km >= %s
+                   AND abs(latitude  - %s) < (radius_km / 111.0)
+                   AND abs(longitude - %s) < (radius_km / 111.0)
+                 LIMIT 1
+                """,
+                (radius_km, lat, lon),
+            )
+            return await cur.fetchone() is not None
+
+    async def catat_wilayah(
+        self, *, id_wilayah: str, lat: float, lon: float, radius_km: int, jumlah: int
+    ) -> None:
+        async with self._conn.cursor() as cur:
+            await cur.execute(
+                """
+                INSERT INTO wilayah_terindeks
+                       (id_wilayah, latitude, longitude, radius_km, jumlah_tempat)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (id_wilayah) DO UPDATE
+                   SET jumlah_tempat = EXCLUDED.jumlah_tempat,
+                       waktu_diindeks = now()
+                """,
+                (id_wilayah, lat, lon, radius_km, jumlah),
+            )
+
+    async def simpan_banyak(self, baris: list[dict]) -> int:
+        """Insert freshly fetched venues in one statement.
+
+        Keyed on the OpenStreetMap reference, so overlapping areas refresh a
+        place rather than duplicating it.
+        """
+        if not baris:
+            return 0
+
+        nilai: list = []
+        petak: list[str] = []
+        for b in baris:
+            petak.append("(%s, %s, %s, %s, %s, %s)")
+            nilai.extend(
+                [
+                    b["id_tempat"], b["nama"], b["jenis_usaha"],
+                    b["latitude"], b["longitude"], b["referensi_osm"],
+                ]
+            )
+
+        async with self._conn.cursor() as cur:
+            await cur.execute(
+                f"""
+                INSERT INTO tempat_penyaluran
+                       (id_tempat, nama, jenis_usaha, latitude, longitude, referensi_osm)
+                VALUES {", ".join(petak)}
+                ON CONFLICT (referensi_osm) DO NOTHING
+                """,
+                nilai,
+            )
+            return cur.rowcount or 0
+
+    async def sekitar(self, lat: float, lon: float, radius_km: int) -> list[dict]:
+        """Venues near a point, nearest first.
+
+        Distance is computed in SQL so only the rows that will be shown come
+        back. A bounding box narrows the scan before the trigonometry runs.
+        """
+        async with self._conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT id_tempat, nama, jenis_usaha, latitude, longitude,
+                       status_verifikasi,
+                       6371.0088 * 2 * asin(sqrt(
+                           power(sin(radians(latitude - %s) / 2), 2)
+                         + cos(radians(%s)) * cos(radians(latitude))
+                         * power(sin(radians(longitude - %s) / 2), 2)
+                       )) AS jarak_km
+                  FROM tempat_penyaluran
+                 WHERE abs(latitude  - %s) < (%s / 111.0)
+                   AND abs(longitude - %s) < (%s / 111.0)
+                 ORDER BY jarak_km
+                 LIMIT 200
+                """,
+                (lat, lat, lon, lat, radius_km, lon, radius_km),
+            )
+            baris = await cur.fetchall()
+        return [b for b in baris if b["jarak_km"] is not None and b["jarak_km"] <= radius_km]

@@ -58,7 +58,7 @@ createdb -h localhost -U postgres terra     # or: CREATE DATABASE terra;
 ```
 api/index.py            Vercel entrypoint — the only Vercel-specific file
 vercel.json             function config (see "Vercel deployment" — thinner than it should be)
-config/                 rule base + shelf life (hand-edited), OSM directory (generated)
+config/                 rule base + shelf life (hand-edited by the team)
 scripts/                init_db.py, export_openapi.py, ingest_osm.py, smoke_flow.py
 terra/
   main.py               app factory, router mounting, error mapping
@@ -357,41 +357,40 @@ so they remain provisional estimates (PRD §15).
 
 ---
 
-## The open-data venue directory
+## Open-data venue directory
 
-`config/direktori_osm.yaml` answers "no buyer is registered near me, now what?"
-by naming real nearby places — pasar, peternakan, compost facilities — served
-at `GET /penawaran/{id}/tempat-penyaluran`.
+`GET /penawaran/{id}/tempat-penyaluran` answers "no buyer is registered near
+me, now what?" with real nearby places: pasar, peternakan, compost yards.
+
+**Fetched on demand, not shipped.** The first time anyone asks about an area it
+is looked up on OpenStreetMap and stored in `tempat_penyaluran`; after that it
+is served from the database. An earlier version read a file generated once for
+one region, which meant a farmer outside it saw an empty screen at any radius —
+the "hyper-local" claim was only true near the demo cluster.
+
+Optional pre-warm, so the first farmer in a known region does not wait:
 
 ```bash
-python -m scripts.ingest_osm                       # Lembang, 40 km
-python -m scripts.ingest_osm --lat -7.2 --lon 112.7 --radius 30
+python -m scripts.ingest_osm --lat -7.2575 --lon 112.7521 --radius 40
 ```
 
-It is deliberately **not** merged with registered buyer demand. A demand
-posting means someone wants this; a directory entry means only that a place
-exists. Every row is `status_verifikasi: dari_sumber_terbuka`, and the response
-type carries no price, reputation or contact field at all.
+It is deliberately **not** merged with registered buyer demand. A demand means
+someone wants this; a venue means only that a place of this type exists. The
+response type carries no price, reputation or contact, and every row is marked
+`dari_sumber_terbuka`.
 
-**Two licence obligations, both load-bearing:**
+**Two licence obligations, both structural:**
 
-1. **Attribution.** The data is OpenStreetMap under **ODbL 1.0**. Any surface
-   showing it must display "© OpenStreetMap contributors". The API returns
-   `atribusi` and `lisensi` in the payload so a client cannot silently omit it.
-2. **Share-alike.** Extracting OSM into our file creates a Derivative Database.
-   That is why it lives in its **own** file and must never be mixed with
-   team-curated or farmer-contributed entries — the OSMF "Collective Database"
-   pattern keeps share-alike off our own data.
+1. **Attribution** — ODbL requires "© OpenStreetMap contributors" wherever the
+   data appears. The API returns `atribusi` and `lisensi` in the payload so a
+   client cannot silently omit it.
+2. **No contact data is collected.** OSM has almost none for rural Indonesia,
+   and a small business's number there is usually a personal number — personal
+   data under UU 27/2022. Contacts enter through consent, never a scraper.
 
-No contact details are collected. OSM has almost none for this region, and a
-small business's number in Indonesia is usually a personal number — personal
-data under UU 27/2022. Contacts enter by consent, never by scraper.
-
-Honest coverage for Lembang: **83 pasar, 7 peternak, 1 compost, 0 pengolah
-pangan.** Open data solves the pasar problem and does nothing for industrial
-buyers; that category needs self-registration or team curation.
-
----
+If OpenStreetMap is slow or rate-limits, the lookup is skipped and whatever is
+already stored is returned. A failed lookup is **not** recorded as indexed, so
+the area is retried later rather than blacklisted.
 
 ## Out of scope — do not add
 

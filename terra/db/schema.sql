@@ -264,6 +264,45 @@ CREATE TABLE IF NOT EXISTS pos_komunitas (
 CREATE INDEX IF NOT EXISTS idx_pos_wilayah ON pos_komunitas (wilayah, waktu_dibuat DESC);
 
 
+-- ------------------------------------------------- open-data venues ---
+-- Places a farmer can take harvest to when no buyer is registered nearby:
+-- pasar, peternakan, compost yards. Owned by `matching`.
+--
+-- Filled ON DEMAND from OpenStreetMap the first time anyone asks about an
+-- area, not shipped as a fixed list. A pre-built file only ever covered the
+-- region it was generated for, which meant a farmer outside it saw nothing.
+--
+-- LICENCE: OpenStreetMap under ODbL. Attribution is mandatory wherever these
+-- rows are displayed, and the API carries it in the response. Deliberately NO
+-- contact columns -- a small business's number in Indonesia is usually a
+-- personal number, which is personal data under UU 27/2022. Contacts enter
+-- through consent, never a scraper.
+CREATE TABLE IF NOT EXISTS tempat_penyaluran (
+    id_tempat       TEXT PRIMARY KEY,
+    nama            TEXT NOT NULL,
+    jenis_usaha     TEXT NOT NULL CHECK (jenis_usaha IN
+                        ('pengolah_pangan', 'peternak', 'produsen_kompos', 'lainnya')),
+    latitude        DOUBLE PRECISION NOT NULL,
+    longitude       DOUBLE PRECISION NOT NULL,
+    sumber          TEXT NOT NULL DEFAULT 'osm',
+    referensi_osm   TEXT UNIQUE,
+    status_verifikasi TEXT NOT NULL DEFAULT 'dari_sumber_terbuka',
+    waktu_dibuat    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_tempat_posisi ON tempat_penyaluran (latitude, longitude);
+
+-- Which areas have already been fetched, so the same region is not queried
+-- against Overpass on every request. One row per successful ingest.
+CREATE TABLE IF NOT EXISTS wilayah_terindeks (
+    id_wilayah      TEXT PRIMARY KEY,
+    latitude        DOUBLE PRECISION NOT NULL,
+    longitude       DOUBLE PRECISION NOT NULL,
+    radius_km       INTEGER NOT NULL,
+    jumlah_tempat   INTEGER NOT NULL DEFAULT 0,
+    waktu_diindeks  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+
 -- ---------------------------------------------------- core (analytics) ---
 -- PRD §12 instrumentation. Append-only; read by the impact dashboard.
 CREATE TABLE IF NOT EXISTS riwayat_aktivitas (
