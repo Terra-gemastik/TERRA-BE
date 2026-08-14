@@ -228,12 +228,37 @@ class TrustService:
         return hitung(id_pengguna, peran, mentah)
 
     async def ringkasan_banyak(self, ids: list[str]) -> dict[str, RingkasanReputasi]:
-        hasil: dict[str, RingkasanReputasi] = {}
-        for id_pengguna in set(ids):
-            ringkasan = await self.ringkasan(id_pengguna)
-            if ringkasan is not None:
-                hasil[id_pengguna] = ringkasan
-        return hasil
+        """Reputation for many users at once.
+
+        Called by forward matching to show each candidate buyer's standing
+        (D-05/F-07). Looping `ringkasan()` here cost two round trips per buyer
+        and made a read-only endpoint scale with the number of matches; the
+        repository now aggregates everyone in a fixed number of statements.
+        """
+        unik = list(dict.fromkeys(ids))
+        if not unik:
+            return {}
+
+        # One query for every role, not one per user.
+        profil = await self._pengguna.ambil_banyak(unik)
+        peran_per_id: dict[str, Peran] = {
+            i: p.peran for i, p in profil.items() if p is not None
+        }
+        # Anyone onboarding could not resolve (deleted account, module absent)
+        # falls back to the stored role, which is rare enough to stay per-user.
+        for id_pengguna in unik:
+            if id_pengguna not in peran_per_id:
+                peran = await self._repo.peran_tersimpan(id_pengguna)
+                if peran is not None:
+                    peran_per_id[id_pengguna] = peran
+        if not peran_per_id:
+            return {}
+
+        mentah = await self._repo.hitungan_mentah_banyak(peran_per_id)
+        return {
+            id_pengguna: hitung(id_pengguna, peran, mentah[id_pengguna])
+            for id_pengguna, peran in peran_per_id.items()
+        }
 
     # -- internals ---------------------------------------------------------
     async def _segarkan(self, id_pengguna: str) -> None:

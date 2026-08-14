@@ -16,10 +16,22 @@ class PortPengguna(Protocol):
     async def ambil(self, id_pengguna: str) -> RingkasanPengguna | None:
         ...
 
+    async def ambil_banyak(self, ids: list[str]) -> dict[str, RingkasanPengguna]:
+        """Roles for many users in one query.
+
+        `ringkasan_banyak` needs each user's role before it can aggregate their
+        counts. Fetching them one at a time made a read-only endpoint cost a
+        round trip per matched buyer.
+        """
+        ...
+
 
 class PenggunaKosong:
     async def ambil(self, id_pengguna: str) -> RingkasanPengguna | None:
         return None
+
+    async def ambil_banyak(self, ids: list[str]) -> dict[str, RingkasanPengguna]:
+        return {}
 
 
 class PortPenawaran(Protocol):

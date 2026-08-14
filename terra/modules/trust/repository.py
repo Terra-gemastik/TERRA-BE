@@ -247,6 +247,83 @@ class TrustRepository:
             total_rating=float(t.get("total_rating", 0) or 0),
         )
 
+    async def hitungan_mentah_banyak(
+        self, peran_per_id: dict[str, Peran]
+    ) -> dict[str, HitunganMentah]:
+        """Aggregate reputation counts for many users in a fixed number of
+        queries instead of one pair per user.
+
+        WHY THIS EXISTS
+            `ringkasan_banyak` used to loop over `hitungan_mentah`, costing two
+            round trips per user. It is called by the forward-matching endpoint
+            to show each candidate buyer's standing (D-05/F-07), so the cost
+            scaled with the number of matches -- enough to push a plain READ
+            past the platform's function timeout once a commodity had a dozen
+            active demands.
+
+            Three statements now, whatever the number of users: transactions
+            keyed on the farmer side, transactions keyed on the buyer side, and
+            reports. The arithmetic still happens in `reputasi.py`.
+        """
+        if not peran_per_id:
+            return {}
+
+        petani = [i for i, p in peran_per_id.items() if p is Peran.petani]
+        pembeli = [i for i, p in peran_per_id.items() if p is Peran.pembeli]
+        transaksi: dict[str, dict] = {}
+
+        async with self._conn.cursor() as cur:
+            for ids, kolom_sisi, status_batal, kolom_rating in (
+                (petani, "id_petani", "dibatalkan_petani", "rating_untuk_petani"),
+                (pembeli, "id_pembeli", "dibatalkan_pembeli", "rating_untuk_pembeli"),
+            ):
+                if not ids:
+                    continue
+                await cur.execute(
+                    f"""
+                    SELECT
+                        {kolom_sisi} AS id_pengguna,
+                        COUNT(*) FILTER (WHERE status = 'selesai')        AS selesai,
+                        COUNT(*) FILTER (WHERE status = '{status_batal}') AS dibatalkan,
+                        COUNT({kolom_rating})                             AS jumlah_rating,
+                        COALESCE(SUM({kolom_rating}), 0)                  AS total_rating
+                      FROM transaksi
+                     WHERE {kolom_sisi} = ANY(%s)
+                     GROUP BY {kolom_sisi}
+                    """,
+                    (ids,),
+                )
+                for baris in await cur.fetchall():
+                    transaksi[baris["id_pengguna"]] = baris
+
+            await cur.execute(
+                """
+                SELECT
+                    id_terlapor AS id_pengguna,
+                    COUNT(*) FILTER (WHERE status = 'terkonfirmasi') AS terkonfirmasi,
+                    COUNT(*) FILTER (WHERE status = 'menunggu')      AS menunggu
+                  FROM laporan_ketidaksesuaian
+                 WHERE id_terlapor = ANY(%s)
+                 GROUP BY id_terlapor
+                """,
+                (list(peran_per_id),),
+            )
+            laporan = {b["id_pengguna"]: b for b in await cur.fetchall()}
+
+        hasil: dict[str, HitunganMentah] = {}
+        for id_pengguna in peran_per_id:
+            t = transaksi.get(id_pengguna, {})
+            l = laporan.get(id_pengguna, {})
+            hasil[id_pengguna] = HitunganMentah(
+                transaksi_selesai=t.get("selesai", 0) or 0,
+                transaksi_dibatalkan_sendiri=t.get("dibatalkan", 0) or 0,
+                laporan_terkonfirmasi=l.get("terkonfirmasi", 0) or 0,
+                laporan_menunggu=l.get("menunggu", 0) or 0,
+                jumlah_rating=t.get("jumlah_rating", 0) or 0,
+                total_rating=float(t.get("total_rating", 0) or 0),
+            )
+        return hasil
+
     async def simpan_reputasi(self, ringkasan: RingkasanReputasi) -> None:
         """Cache the derived reputation.
 
